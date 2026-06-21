@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Interactive Wastewater Treatment Flow Simulator - Educational Tool"
+    />
+    <title>Interactive Wastewater Treatment Simulator</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body>
+    <!-- Main Application Container -->
+    <div class="main-container">
+      <!-- ============================================
+             HEADER SECTION
+             ============================================ -->
+      <header class="app-header">
+        <h1>Interactive Wastewater Treatment Simulator</h1>
+        <p class="subtitle">
+          Explore the wastewater treatment process flow: Pretreatment → Primary
+          → Secondary → Tertiary
+        </p>
+      </header>
+
+      <!-- ============================================
+             FLOWCHART SECTION - Detailed Treatment Flow
+             ============================================ -->
+      <section class="flowchart-container" id="flowchart-container">
+        <h2 class="section-title">Treatment Process Flow</h2>
+        <svg
+          class="flow-svg"
+          width="100%"
+          height="280"
+          viewBox="0 0 1200 280"
+          preserveAspectRatio="xMidYMid meet"
+        >
+          <defs>
+            <!-- Arrow marker for water flow -->
+            <marker
+              id="waterArrow"
+              markerWidth="10"
+              markerHeight="10"
+              refX="9"
+              refY="3"
+              orient="auto"
+              markerUnits="strokeWidth"
+            >
+              <path d="M0,0 L0,6 L9,3 z" fill="#0ea5e9" />
+            </marker>
+            <!-- Arrow marker for sludge flow -->
+            <marker
+              id="sludgeArrow"
+              markerWidth="10"
+              markerHeight="10"
+              refX="9"
+              refY="3"
+              orient="auto"
+              markerUnits="strokeWidth"
+            >
+              <path d="M0,0 L0,6 L9,3 z" fill="#a78076" />
+            </marker>
+          </defs>
+
+          <!-- MAIN WATER FLOW PATH - Solid Blue Lines -->
+          <line
+            x1="50"
+            y1="80"
+            x2="150"
+            y2="80"
+            stroke="#0ea5e9"
+            stroke-width="3"
+            marker-end="url(#waterArrow)"
+          />
+          <line
+            x1="250"
+            y1="80"
+            x2="350"
+            y2="80"
+            stroke="#0ea5e9"
+            stroke-width="3"
+            marker-end="url(#waterArrow)"
+          />
+          <line
+            x1="450"
+            y1="80"
+            x2="550"
+            y2="80"
+            stroke="#0ea5e9"
+            stroke-width="3"
+            marker-end="url(#waterArrow)"
+          />
+          <line
+            x1="650"
+            y1="80"
+            x2="750"
+            y2="80"
+            stroke="#0ea5e9"
+            stroke-width="3"
+            marker-end="url(#waterArrow)"
+          />
+          <line
+            x1="850"
+            y1="80"
+            x2="950"
+            y2="80"
+            stroke="#0ea5e9"
+            stroke-width="3"
+            marker-end="url(#waterArrow)"
+          />
+          <line
+            x1="1050"
+            y1="80"
+            x2="1150"
+            y2="80"
+            stroke="#0ea5e9"
+            stroke-width="3"
+            marker-end="url(#waterArrow)"
+          />
+
+          <!-- SLUDGE PATHWAYS - Dashed Brown Lines -->
+          <!-- Return sludge loop: Secondary Settler → Biological Treatment -->
+          <path
+            d="M 850 150 Q 850 200 650 200 Q 650 150 650 120"
+            stroke="#a78076"
+            stroke-width="2.5"
+            fill="none"
+            stroke-dasharray="6,4"
+            marker-end="url(#sludgeArrow)"
+          />
+          <!-- Secondary sludge: Secondary Settler → Sludge Treatment -->
+          <line
+            x1="950"
+            y1="150"
+            x2="950"
+            y2="210"
+            stroke="#a78076"
+            stroke-width="2.5"
+            stroke-dasharray="6,4"
+            marker-end="url(#sludgeArrow)"
+          />
+          <!-- Grit: Grit Chamber → Landfill -->
+          <line
+            x1="350"
+            y1="130"
+            x2="350"
+            y2="180"
+            stroke="#a78076"
+            stroke-width="2.5"
+            stroke-dasharray="6,4"
+            marker-end="url(#sludgeArrow)"
+          />
+          <!-- Screenings: Screens → Removal -->
+          <line
+            x1="150"
+            y1="130"
+            x2="150"
+            y2="180"
+            stroke="#a78076"
+            stroke-width="2.5"
+            stroke-dasharray="6,4"
+            marker-end="url(#sludgeArrow)"
+          />
+
+          <!-- FLOW LABELS -->
+          <text x="100" y="65" font-size="11" fill="#0ea5e9" font-weight="bold">
+            Water Flow
+          </text>
+          <text x="500" y="65" font-size="11" fill="#0ea5e9" font-weight="bold">
+            Water Flow
+          </text>
+          <text x="900" y="65" font-size="11" fill="#0ea5e9" font-weight="bold">
+            Water Flow
+          </text>
+          <text
+            x="200"
+            y="195"
+            font-size="10"
+            fill="#a78076"
+            font-weight="bold"
+          >
+            Sludge
+          </text>
+          <text
+            x="700"
+            y="215"
+            font-size="10"
+            fill="#a78076"
+            font-weight="bold"
+          >
+            Return Sludge
+          </text>
+        </svg>
+
+        <div class="flowchart-grid">
+          <!-- Flow Legend -->
+          <div class="flow-legend">
+            <div class="legend-item water-legend">
+              <span class="legend-dot water-dot"></span>
+              <span class="legend-label">Water Flow</span>
+            </div>
+            <div class="legend-item sludge-legend">
+              <span class="legend-dot sludge-dot"></span>
+              <span class="legend-label">Sludge Flow</span>
+            </div>
+          </div>
+
+          <!-- Row 1: Main treatment path -->
+          <div class="flow-cell flow-influent">
+            <div class="stage-card" id="influent-source">
+              <div class="card-icon">💧</div>
+              <h3 class="stage-name">Raw WW</h3>
+              <p class="stage-subtitle">Influent</p>
+            </div>
+          </div>
+
+          <div class="flow-cell">
+            <div class="stage-card" id="screens">
+              <div class="card-icon">🔧</div>
+              <h3 class="stage-name">Screens</h3>
+              <p class="stage-subtitle">Coarse solids</p>
+            </div>
+          </div>
+
+          <div class="flow-cell">
+            <div class="stage-card" id="grit-chamber">
+              <div class="card-icon">⚙️</div>
+              <h3 class="stage-name">Grit Chamber</h3>
+              <p class="stage-subtitle">Grit removal</p>
+            </div>
+          </div>
+
+          <div class="flow-cell">
+            <div class="stage-card" id="primary">
+              <div class="card-icon">💧</div>
+              <h3 class="stage-name">Primary Tank</h3>
+              <p class="stage-subtitle">1° Settling</p>
+            </div>
+          </div>
+
+          <div class="flow-cell">
+            <div class="stage-card" id="secondary">
+              <div class="card-icon">🧬</div>
+              <h3 class="stage-name">Biological</h3>
+              <p class="stage-subtitle">Aeration</p>
+            </div>
+          </div>
+
+          <div class="flow-cell">
+            <div class="stage-card" id="secondary-settling">
+              <div class="card-icon">📊</div>
+              <h3 class="stage-name">2° Tank</h3>
+              <p class="stage-subtitle">2° Settling</p>
+            </div>
+          </div>
+
+          <div class="flow-cell flow-effluent">
+            <div class="stage-card" id="disinfection">
+              <div class="card-icon">✨</div>
+              <h3 class="stage-name">Disinfection</h3>
+              <p class="stage-subtitle">Tertiary</p>
+            </div>
+          </div>
+
+          <!-- Row 2: Bypass/byproduct processes -->
+          <div class="flow-cell flow-bypass screenings-cell">
+            <div class="bypass-card">
+              <p class="stage-subtitle">Screenings</p>
+            </div>
+          </div>
+
+          <div class="flow-cell flow-bypass grit-cell">
+            <div class="bypass-card">
+              <p class="stage-subtitle">→ Landfill</p>
+            </div>
+          </div>
+
+          <div class="spacer"></div>
+
+          <div class="flow-cell flow-bypass sludge-cell">
+            <div class="bypass-card">
+              <p class="stage-subtitle">Sludge Treat.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================
+             DASHBOARD SECTION - Split Screen Layout
+             ============================================ -->
+      <section class="dashboard-container" id="dashboard-container">
+        <!-- Left Panel: Water Clarity Preview Engine -->
+        <div class="dashboard-panel left-panel">
+          <h2 class="panel-title">Water Clarity Preview Engine</h2>
+
+          <div class="water-comparison">
+            <!-- Influent Tank (Before Treatment) -->
+            <div class="water-tank-box">
+              <h3 class="tank-label">Influent (Before)</h3>
+              <div class="tank-visual" id="influent-tank">
+                <div class="water-content polluted"></div>
+                <p class="tank-description">Raw wastewater</p>
+              </div>
+            </div>
+
+            <!-- Visual Separator -->
+            <div class="tank-separator">
+              <span class="separator-arrow">→</span>
+            </div>
+
+            <!-- Effluent Tank (After Treatment) -->
+            <div class="water-tank-box">
+              <h3 class="tank-label">Effluent (After)</h3>
+              <div class="tank-visual" id="effluent-tank">
+                <div class="water-content clean"></div>
+                <p class="tank-description">Treated water</p>
+              </div>
+            </div>
+
+            <!-- Canvas overlay for fluid particle simulation -->
+            <canvas id="flow-canvas" aria-hidden="true"></canvas>
+          </div>
+        </div>
+
+        <!-- Right Panel: Dynamic Metrics Display -->
+        <div class="dashboard-panel right-panel">
+          <h2 class="panel-title">Treatment Metrics</h2>
+
+          <div class="metrics-container">
+            <!-- Stage Title -->
+            <div class="metric-item">
+              <label class="metric-label">Current Stage:</label>
+              <p class="metric-value" id="metric-stage-title">--</p>
+            </div>
+
+            <!-- Targeted Material Removed -->
+            <div class="metric-item">
+              <label class="metric-label">Targeted Material Removed:</label>
+              <p class="metric-value" id="metric-material-removed">--</p>
+            </div>
+
+            <!-- BOD Removal Percentage -->
+            <div class="metric-item">
+              <label class="metric-label">BOD Removal %:</label>
+              <div class="metric-bar-wrapper">
+                <p class="metric-value" id="metric-bod-removal">0%</p>
+                <div class="metric-progress-bar">
+                  <div class="progress-fill" id="bod-progress"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Solids/TSS Removal Percentage -->
+            <div class="metric-item">
+              <label class="metric-label">Solids/TSS Removal %:</label>
+              <div class="metric-bar-wrapper">
+                <p class="metric-value" id="metric-tss-removal">0%</p>
+                <div class="metric-progress-bar">
+                  <div class="progress-fill" id="tss-progress"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bacterial Removal Percentage -->
+            <div class="metric-item">
+              <label class="metric-label">Bacterial Removal %:</label>
+              <div class="metric-bar-wrapper">
+                <p class="metric-value" id="metric-bacterial-removal">0%</p>
+                <div class="metric-progress-bar">
+                  <div class="progress-fill" id="bacterial-progress"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Effluent Limits Compliance -->
+            <div class="metric-item status-item">
+              <label class="metric-label">Meeting Effluent Limits:</label>
+              <p class="metric-value status" id="metric-limits-status">
+                ❌ Not Compliant
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <!-- Cinematic Controller (floating) -->
+    <div class="cinematic-controller" aria-hidden="false">
+      <button
+        id="cinematic-toggle"
+        class="cinematic-toggle"
+        aria-pressed="false"
+        title="Watch Whole Process"
+      >
+        <span class="cinematic-icon">▶</span>
+        <span class="cinematic-label">Watch Whole Process</span>
+      </button>
+
+      <div
+        class="cinematic-progress-wrapper"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      >
+        <div class="cinematic-progress-bar">
+          <div
+            class="cinematic-progress-fill"
+            id="cinematic-progress"
+            style="width: 0%"
+          ></div>
+        </div>
+      </div>
+
+      <div class="cinematic-stage-text" id="cinematic-stage-text">
+        Current cycle: Pretreatment
+      </div>
+    </div>
+
+    <!-- External Scripts -->
+    <script src="script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,65 @@
+.stage-detail-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.stage-detail-description {
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.stage-detail-section h4 {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #94a3b8;
+  margin-bottom: 6px;
+}
+
+.stage-detail-section ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stage-detail-section li {
+  font-size: 0.75rem;
+  color: #e2e8f0;
+  padding-left: 12px;
+  position: relative;
+}
+
+.stage-detail-section li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: #0ea5e9;
+}
+
+.stage-detail-params {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stage-detail-param-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  gap: 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+  padding-bottom: 4px;
+}
+
+.stage-detail-param-row .param-name {
+  color: #94a3b8;
+}
+
+.stage-detail-param-row .param-value {
+  color: #f1f5f9;
+  font-weight: 600;
+  text-align: right;
+}
