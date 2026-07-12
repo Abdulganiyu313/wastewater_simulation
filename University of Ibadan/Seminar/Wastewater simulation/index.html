@@ -1,424 +1,1316 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Interactive Wastewater Treatment Flow Simulator - Educational Tool"
-    />
-    <title>Interactive Wastewater Treatment Simulator</title>
-    <link rel="stylesheet" href="styles.css" />
-  </head>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wastewater Treatment — Process Flow Simulation</title>
+<meta name="description" content="Animated cross-section simulation of a municipal wastewater treatment plant — from raw influent through screening, grit removal, primary and secondary treatment, tertiary polishing, and safe effluent discharge.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%A7%3C/text%3E%3C/svg%3E">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Mono:wght@400;500&display=swap');
 
-  <body>
-    <!-- Main Application Container -->
-    <div class="main-container">
-      <!-- ============================================
-             HEADER SECTION
-             ============================================ -->
-      <header class="app-header">
-        <h1>Interactive Wastewater Treatment Simulator</h1>
-        <p class="subtitle">
-          Explore the wastewater treatment process flow: Pretreatment → Primary
-          → Secondary → Tertiary
-        </p>
-      </header>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0f1a;--bg2:#0f1824;--bg3:#141e2e;--surface:#1a2540;--surface2:#1f2d4a;
+  --border:#ffffff10;--border2:#ffffff18;--border3:#ffffff25;
+  --text:#e8f0ff;--text2:#8a9bc4;--text3:#4a5a80;
+  --teal:#00d4a0;--teal2:#00a87c;--teal3:#007a5a;--teal-glow:rgba(0,212,160,0.15);
+  --blue:#4a9eff;--blue2:#2a7adf;
+  --amber:#ffb830;--amber2:#e89010;
+  --coral:#ff6b50;--coral2:#e04030;
+  --purple:#9b6bff;--green:#5be050;
+  --font:'DM Sans',system-ui,sans-serif;--mono:'DM Mono',monospace;
+}
+html,body{height:100%}
+body{font-family:var(--font);color:var(--text);background:var(--bg);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 16px}
 
-      <!-- ============================================
-             FLOWCHART SECTION - Detailed Treatment Flow
-             ============================================ -->
-      <section class="flowchart-container" id="flowchart-container">
-        <h2 class="section-title">Treatment Process Flow</h2>
-        <svg
-          class="flow-svg"
-          width="100%"
-          height="280"
-          viewBox="0 0 1200 280"
-          preserveAspectRatio="xMidYMid meet"
-        >
-          <defs>
-            <!-- Arrow marker for water flow -->
-            <marker
-              id="waterArrow"
-              markerWidth="10"
-              markerHeight="10"
-              refX="9"
-              refY="3"
-              orient="auto"
-              markerUnits="strokeWidth"
-            >
-              <path d="M0,0 L0,6 L9,3 z" fill="#0ea5e9" />
-            </marker>
-            <!-- Arrow marker for sludge flow -->
-            <marker
-              id="sludgeArrow"
-              markerWidth="10"
-              markerHeight="10"
-              refX="9"
-              refY="3"
-              orient="auto"
-              markerUnits="strokeWidth"
-            >
-              <path d="M0,0 L0,6 L9,3 z" fill="#a78076" />
-            </marker>
-          </defs>
+.page{width:100%;max-width:1120px}
+.sim{background:var(--bg);border-radius:16px;overflow:hidden;border:1px solid var(--border2);position:relative;box-shadow:0 20px 60px rgba(0,0,0,0.35)}
 
-          <!-- MAIN WATER FLOW PATH - Solid Blue Lines -->
-          <line
-            x1="50"
-            y1="80"
-            x2="150"
-            y2="80"
-            stroke="#0ea5e9"
-            stroke-width="3"
-            marker-end="url(#waterArrow)"
-          />
-          <line
-            x1="250"
-            y1="80"
-            x2="350"
-            y2="80"
-            stroke="#0ea5e9"
-            stroke-width="3"
-            marker-end="url(#waterArrow)"
-          />
-          <line
-            x1="450"
-            y1="80"
-            x2="550"
-            y2="80"
-            stroke="#0ea5e9"
-            stroke-width="3"
-            marker-end="url(#waterArrow)"
-          />
-          <line
-            x1="650"
-            y1="80"
-            x2="750"
-            y2="80"
-            stroke="#0ea5e9"
-            stroke-width="3"
-            marker-end="url(#waterArrow)"
-          />
-          <line
-            x1="850"
-            y1="80"
-            x2="950"
-            y2="80"
-            stroke="#0ea5e9"
-            stroke-width="3"
-            marker-end="url(#waterArrow)"
-          />
-          <line
-            x1="1050"
-            y1="80"
-            x2="1150"
-            y2="80"
-            stroke="#0ea5e9"
-            stroke-width="3"
-            marker-end="url(#waterArrow)"
-          />
+/* ── HEADER ── */
+.hdr{padding:16px 20px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--border)}
+.hdr-left h2{font-size:15px;font-weight:500;letter-spacing:-.01em;color:var(--text)}
+.hdr-left p{font-size:11px;color:var(--text2);margin-top:2px}
+.hdr-right{display:flex;gap:6px;align-items:center;padding-bottom:16px}
+.spd-btn{padding:4px 10px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--text2);font-size:11px;font-family:var(--font);cursor:pointer;transition:all .2s}
+.spd-btn.on{background:var(--teal-glow);border-color:var(--teal);color:var(--teal)}
+.pill-label{font-size:10px;color:var(--text3);margin-right:4px}
+.play-btn{padding:4px 12px;border-radius:20px;border:1px solid var(--border3);background:var(--surface);color:var(--text);font-size:11px;font-family:var(--font);cursor:pointer;transition:all .2s;margin-right:8px}
+.play-btn:hover{border-color:var(--teal)}
 
-          <!-- SLUDGE PATHWAYS - Dashed Brown Lines -->
-          <!-- Return sludge loop: Secondary Settler → Biological Treatment -->
-          <path
-            d="M 850 150 Q 850 200 650 200 Q 650 150 650 120"
-            stroke="#a78076"
-            stroke-width="2.5"
-            fill="none"
-            stroke-dasharray="6,4"
-            marker-end="url(#sludgeArrow)"
-          />
-          <!-- Secondary sludge: Secondary Settler → Sludge Treatment -->
-          <line
-            x1="950"
-            y1="150"
-            x2="950"
-            y2="210"
-            stroke="#a78076"
-            stroke-width="2.5"
-            stroke-dasharray="6,4"
-            marker-end="url(#sludgeArrow)"
-          />
-          <!-- Grit: Grit Chamber → Landfill -->
-          <line
-            x1="350"
-            y1="130"
-            x2="350"
-            y2="180"
-            stroke="#a78076"
-            stroke-width="2.5"
-            stroke-dasharray="6,4"
-            marker-end="url(#sludgeArrow)"
-          />
-          <!-- Screenings: Screens → Removal -->
-          <line
-            x1="150"
-            y1="130"
-            x2="150"
-            y2="180"
-            stroke="#a78076"
-            stroke-width="2.5"
-            stroke-dasharray="6,4"
-            marker-end="url(#sludgeArrow)"
-          />
+/* ── STAGE NAV TABS ── */
+.tabs{display:flex;overflow-x:auto;gap:0;border-bottom:1px solid var(--border);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:10px 16px;font-size:11px;font-family:var(--font);font-weight:400;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;background:none;border-top:none;border-left:none;border-right:none}
+.tab.active{color:var(--text);border-bottom-color:var(--teal)}
+.tab:hover:not(.active){color:var(--text);border-bottom-color:var(--border2)}
 
-          <!-- FLOW LABELS -->
-          <text x="100" y="65" font-size="11" fill="#0ea5e9" font-weight="bold">
-            Water Flow
-          </text>
-          <text x="500" y="65" font-size="11" fill="#0ea5e9" font-weight="bold">
-            Water Flow
-          </text>
-          <text x="900" y="65" font-size="11" fill="#0ea5e9" font-weight="bold">
-            Water Flow
-          </text>
-          <text
-            x="200"
-            y="195"
-            font-size="10"
-            fill="#a78076"
-            font-weight="bold"
-          >
-            Sludge
-          </text>
-          <text
-            x="700"
-            y="215"
-            font-size="10"
-            fill="#a78076"
-            font-weight="bold"
-          >
-            Return Sludge
-          </text>
-        </svg>
+/* ── MAIN AREA ── */
+.main{display:grid;grid-template-columns:1fr 224px;gap:0}
+.canvas-col{position:relative;padding:0}
+canvas#mc{display:block;width:100%;height:auto}
 
-        <div class="flowchart-grid">
-          <!-- Flow Legend -->
-          <div class="flow-legend">
-            <div class="legend-item water-legend">
-              <span class="legend-dot water-dot"></span>
-              <span class="legend-label">Water Flow</span>
-            </div>
-            <div class="legend-item sludge-legend">
-              <span class="legend-dot sludge-dot"></span>
-              <span class="legend-label">Sludge Flow</span>
-            </div>
-          </div>
+/* ── RIGHT PANEL ── */
+.rpanel{border-left:1px solid var(--border);display:flex;flex-direction:column;gap:0;overflow:hidden}
+.rcard{padding:14px 16px;border-bottom:1px solid var(--border)}
+.rcard:last-child{border-bottom:none}
+.rtitle{font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+.stage-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--text);margin-bottom:6px}
+.stage-badge-dot{width:8px;height:8px;border-radius:50%}
+.stage-desc{font-size:11px;color:var(--text2);line-height:1.6}
 
-          <!-- Row 1: Main treatment path -->
-          <div class="flow-cell flow-influent">
-            <div class="stage-card" id="influent-source">
-              <div class="card-icon">💧</div>
-              <h3 class="stage-name">Raw WW</h3>
-              <p class="stage-subtitle">Influent</p>
-            </div>
-          </div>
+/* quality meters */
+.qmeter{margin-bottom:8px}
+.qm-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.qm-label{font-size:10px;color:var(--text3)}
+.qm-val{font-size:10px;font-family:var(--mono);font-weight:500;color:var(--text)}
+.qm-track{height:4px;background:var(--border2);border-radius:2px;overflow:hidden}
+.qm-fill{height:100%;border-radius:2px;transition:width .9s cubic-bezier(.4,0,.2,1),background .9s}
 
-          <div class="flow-cell">
-            <div class="stage-card" id="screens">
-              <div class="card-icon">🔧</div>
-              <h3 class="stage-name">Screens</h3>
-              <p class="stage-subtitle">Coarse solids</p>
-            </div>
-          </div>
+/* process steps */
+.step-row{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)}
+.step-row:last-child{border-bottom:none}
+.step-n{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500;flex-shrink:0;margin-top:1px}
+.step-t{font-size:10px;color:var(--text2);line-height:1.5}
 
-          <div class="flow-cell">
-            <div class="stage-card" id="grit-chamber">
-              <div class="card-icon">⚙️</div>
-              <h3 class="stage-name">Grit Chamber</h3>
-              <p class="stage-subtitle">Grit removal</p>
-            </div>
-          </div>
+/* stat grid */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.stat{background:var(--surface);border-radius:8px;padding:8px;text-align:center}
+.stat-v{font-size:15px;font-weight:500;color:var(--text);font-family:var(--mono)}
+.stat-l{font-size:9px;color:var(--text3);margin-top:2px}
 
-          <div class="flow-cell">
-            <div class="stage-card" id="primary">
-              <div class="card-icon">💧</div>
-              <h3 class="stage-name">Primary Tank</h3>
-              <p class="stage-subtitle">1° Settling</p>
-            </div>
-          </div>
+/* ── BOTTOM STATUS BAR ── */
+.statusbar{padding:8px 20px;border-top:1px solid var(--border);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.flow-dots{display:flex;align-items:center;gap:4px}
+.fd{width:24px;height:4px;border-radius:2px;background:var(--border2);transition:background .4s}
+.fd.done{background:var(--teal2)}
+.fd.active{background:var(--teal)}
+.progress-txt{font-size:10px;color:var(--text3);font-family:var(--mono)}
+.clarity-bar-wrap{flex:1;min-width:120px}
+.clarity-label{font-size:10px;color:var(--text3);margin-bottom:3px}
+.clarity-track{height:4px;background:var(--border2);border-radius:2px;overflow:hidden;position:relative}
+.clarity-fill{height:100%;transition:width 1s ease,background 1s;border-radius:2px}
+.clarity-gradient{height:100%;border-radius:2px;background:linear-gradient(90deg,#ff4040,#ff8030,#ffd030,#60d060,#00d4a0)}
 
-          <div class="flow-cell">
-            <div class="stage-card" id="secondary">
-              <div class="card-icon">🧬</div>
-              <h3 class="stage-name">Biological</h3>
-              <p class="stage-subtitle">Aeration</p>
-            </div>
-          </div>
+/* ── LEGEND ── */
+.legend{display:flex;gap:12px;flex-wrap:wrap;padding:8px 20px;border-top:1px solid var(--border);background:var(--bg2)}
+.leg{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text3)}
+.leg-line{width:14px;height:2px;border-radius:1px;flex-shrink:0}
 
-          <div class="flow-cell">
-            <div class="stage-card" id="secondary-settling">
-              <div class="card-icon">📊</div>
-              <h3 class="stage-name">2° Tank</h3>
-              <p class="stage-subtitle">2° Settling</p>
-            </div>
-          </div>
+@keyframes shimmer{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 
-          <div class="flow-cell flow-effluent">
-            <div class="stage-card" id="disinfection">
-              <div class="card-icon">✨</div>
-              <h3 class="stage-name">Disinfection</h3>
-              <p class="stage-subtitle">Tertiary</p>
-            </div>
-          </div>
-
-          <!-- Row 2: Bypass/byproduct processes -->
-          <div class="flow-cell flow-bypass screenings-cell">
-            <div class="bypass-card">
-              <p class="stage-subtitle">Screenings</p>
-            </div>
-          </div>
-
-          <div class="flow-cell flow-bypass grit-cell">
-            <div class="bypass-card">
-              <p class="stage-subtitle">→ Landfill</p>
-            </div>
-          </div>
-
-          <div class="spacer"></div>
-
-          <div class="flow-cell flow-bypass sludge-cell">
-            <div class="bypass-card">
-              <p class="stage-subtitle">Sludge Treat.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============================================
-             DASHBOARD SECTION - Split Screen Layout
-             ============================================ -->
-      <section class="dashboard-container" id="dashboard-container">
-        <!-- Left Panel: Water Clarity Preview Engine -->
-        <div class="dashboard-panel left-panel">
-          <h2 class="panel-title">Water Clarity Preview Engine</h2>
-
-          <div class="water-comparison">
-            <!-- Influent Tank (Before Treatment) -->
-            <div class="water-tank-box">
-              <h3 class="tank-label">Influent (Before)</h3>
-              <div class="tank-visual" id="influent-tank">
-                <div class="water-content polluted"></div>
-                <p class="tank-description">Raw wastewater</p>
-              </div>
-            </div>
-
-            <!-- Visual Separator -->
-            <div class="tank-separator">
-              <span class="separator-arrow">→</span>
-            </div>
-
-            <!-- Effluent Tank (After Treatment) -->
-            <div class="water-tank-box">
-              <h3 class="tank-label">Effluent (After)</h3>
-              <div class="tank-visual" id="effluent-tank">
-                <div class="water-content clean"></div>
-                <p class="tank-description">Treated water</p>
-              </div>
-            </div>
-
-            <!-- Canvas overlay for fluid particle simulation -->
-            <canvas id="flow-canvas" aria-hidden="true"></canvas>
-          </div>
-        </div>
-
-        <!-- Right Panel: Dynamic Metrics Display -->
-        <div class="dashboard-panel right-panel">
-          <h2 class="panel-title">Treatment Metrics</h2>
-
-          <div class="metrics-container">
-            <!-- Stage Title -->
-            <div class="metric-item">
-              <label class="metric-label">Current Stage:</label>
-              <p class="metric-value" id="metric-stage-title">--</p>
-            </div>
-
-            <!-- Targeted Material Removed -->
-            <div class="metric-item">
-              <label class="metric-label">Targeted Material Removed:</label>
-              <p class="metric-value" id="metric-material-removed">--</p>
-            </div>
-
-            <!-- BOD Removal Percentage -->
-            <div class="metric-item">
-              <label class="metric-label">BOD Removal %:</label>
-              <div class="metric-bar-wrapper">
-                <p class="metric-value" id="metric-bod-removal">0%</p>
-                <div class="metric-progress-bar">
-                  <div class="progress-fill" id="bod-progress"></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Solids/TSS Removal Percentage -->
-            <div class="metric-item">
-              <label class="metric-label">Solids/TSS Removal %:</label>
-              <div class="metric-bar-wrapper">
-                <p class="metric-value" id="metric-tss-removal">0%</p>
-                <div class="metric-progress-bar">
-                  <div class="progress-fill" id="tss-progress"></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Bacterial Removal Percentage -->
-            <div class="metric-item">
-              <label class="metric-label">Bacterial Removal %:</label>
-              <div class="metric-bar-wrapper">
-                <p class="metric-value" id="metric-bacterial-removal">0%</p>
-                <div class="metric-progress-bar">
-                  <div class="progress-fill" id="bacterial-progress"></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Effluent Limits Compliance -->
-            <div class="metric-item status-item">
-              <label class="metric-label">Meeting Effluent Limits:</label>
-              <p class="metric-value status" id="metric-limits-status">
-                ❌ Not Compliant
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+@media (max-width:760px){
+  .main{grid-template-columns:1fr}
+  .rpanel{border-left:none;border-top:1px solid var(--border)}
+  .hdr-right{width:100%;justify-content:flex-start}
+  body{padding:0}
+  .page{max-width:100%}
+  .sim{border-radius:0}
+}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="sim">
+  <!-- Header -->
+  <div class="hdr">
+    <div class="hdr-left">
+      <h2>Wastewater Treatment — Process Flow Simulation</h2>
+      <p>Animated cross-section view · Click any stage tab to explore · ← → keys to navigate</p>
     </div>
-    <!-- Cinematic Controller (floating) -->
-    <div class="cinematic-controller" aria-hidden="false">
-      <button
-        id="cinematic-toggle"
-        class="cinematic-toggle"
-        aria-pressed="false"
-        title="Watch Whole Process"
-      >
-        <span class="cinematic-icon">▶</span>
-        <span class="cinematic-label">Watch Whole Process</span>
-      </button>
+    <div class="hdr-right">
+      <button class="play-btn" id="playBtn" onclick="togglePlay(this)" aria-pressed="false">⏸ Pause</button>
+      <span class="pill-label">Flow speed</span>
+      <button class="spd-btn" onclick="setSpd(.4,this)">Slow</button>
+      <button class="spd-btn on" onclick="setSpd(1,this)">Normal</button>
+      <button class="spd-btn" onclick="setSpd(2,this)">Fast</button>
+    </div>
+  </div>
 
-      <div
-        class="cinematic-progress-wrapper"
-        role="progressbar"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        aria-valuenow="0"
-      >
-        <div class="cinematic-progress-bar">
-          <div
-            class="cinematic-progress-fill"
-            id="cinematic-progress"
-            style="width: 0%"
-          ></div>
-        </div>
+  <!-- Stage tabs -->
+  <div class="tabs" id="tabs"></div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="canvas-col">
+      <canvas id="mc" width="1072" height="600"></canvas>
+    </div>
+    <div class="rpanel">
+      <div class="rcard">
+        <div class="rtitle">Current Stage</div>
+        <div class="stage-badge" id="sb"><span class="stage-badge-dot" id="sbd"></span><span id="sbn"></span></div>
+        <p class="stage-desc" id="sbd2"></p>
       </div>
-
-      <div class="cinematic-stage-text" id="cinematic-stage-text">
-        Current cycle: Pretreatment
+      <div class="rcard">
+        <div class="rtitle">Water quality</div>
+        <div id="qmeters"></div>
+      </div>
+      <div class="rcard">
+        <div class="rtitle">Process steps</div>
+        <div id="steps"></div>
+      </div>
+      <div class="rcard" style="flex:1">
+        <div class="rtitle">Performance</div>
+        <div class="stat-grid" id="stats"></div>
       </div>
     </div>
+  </div>
 
-    <!-- External Scripts -->
-    <script src="script.js"></script>
-  </body>
+  <!-- Status bar -->
+  <div class="statusbar">
+    <div class="flow-dots" id="flowdots"></div>
+    <div class="clarity-bar-wrap">
+      <div class="clarity-label">Water clarity improving →</div>
+      <div class="clarity-track">
+        <div class="clarity-gradient" style="width:100%;opacity:.12"></div>
+        <div class="clarity-fill" id="clfill" style="position:absolute;top:0;left:0;height:100%;width:0%;background:var(--teal)"></div>
+      </div>
+    </div>
+    <span class="progress-txt" id="prgtxt">Stage 1 / 7</span>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="leg"><div class="leg-line" style="background:#4a6fa0"></div>Untreated flow</div>
+    <div class="leg"><div class="leg-line" style="background:var(--amber)"></div>Primary sludge</div>
+    <div class="leg"><div class="leg-line" style="background:var(--purple)"></div>Return sludge</div>
+    <div class="leg"><div class="leg-line" style="background:var(--teal)"></div>Treated effluent</div>
+    <div class="leg"><div class="leg-line" style="background:#8B6030;border-top:1px dashed #8B6030;height:0"></div>Screenings/grit</div>
+    <div class="leg"><div class="leg-line" style="background:var(--coral)"></div>Sludge treatment</div>
+  </div>
+</div>
+</div>
+
+<script>
+const DPR=Math.min(window.devicePixelRatio||1,2);
+const C=document.getElementById("mc");
+const cx=C.getContext("2d");
+const W=1072,H=600;
+C.width=W*DPR;C.height=H*DPR;cx.scale(DPR,DPR);
+
+let spd=1,tick=0,cur=0,playing=true;
+
+// ── STAGE DATA ──────────────────────────────────────────────────────────────
+const STAGES=[
+{
+  id:"raw",name:"Raw Wastewater",type:"Inlet",col:"#4a6fa0",
+  desc:"Untreated sewage from homes and industry enters the plant. BOD ~300 mg/l, TSS ~250 mg/l, heavy pathogen load and mixed solid waste.",
+  wq:{BOD:100,TSS:100,pathogens:100,N:92,P:88,clarity:2},
+  steps:[
+    {c:"#4a6fa0",t:"Collected via sewer network from residences & industry"},
+    {c:"#3a5f90",t:"Contains floating solids, fats, oils, dissolved organics"},
+    {c:"#2a4f80",t:"Typical BOD 200–400 mg/l · TSS 200–350 mg/l"},
+    {c:"#5a7fb0",t:"High pathogen load — bacteria, viruses, parasites"},
+  ],
+  stats:[{v:"~300",l:"BOD mg/l"},{v:"~250",l:"TSS mg/l"},{v:"High",l:"Pathogens"},{v:"6.5–7.5",l:"pH"}],
+  draw:drawRaw
+},{
+  id:"screen",name:"Screening",type:"Preliminary",col:"#c89040",
+  desc:"Bar screens remove large floating matter. Coarse (≥50mm), medium (6–40mm), fine (1.5–3mm). Screenings sent to landfill.",
+  wq:{BOD:84,TSS:78,pathogens:95,N:90,P:87,clarity:14},
+  steps:[
+    {c:"#c89040",t:"Coarse bar screens (≥50mm) — debris, wood, plastics"},
+    {c:"#b07830",t:"Medium screens (6–40mm) collect finer solids"},
+    {c:"#d8a050",t:"Fine screens (1.5–3mm) remove up to 20% SS"},
+    {c:"#986820",t:"Comminutor grinds solids to ~6mm before grit chamber"},
+  ],
+  stats:[{v:"15–30%",l:"BOD reduced"},{v:"20–40%",l:"Solids out"},{v:"~6 L",l:"Screenings/ML"},{v:"Landfill",l:"Disposal"}],
+  draw:drawScreening
+},{
+  id:"grit",name:"Grit Chamber",type:"Preliminary",col:"#a08060",
+  desc:"Reduced flow velocity allows heavy inorganic particles — sand, gravel, eggshells — to settle. Protects downstream pumps from abrasion.",
+  wq:{BOD:75,TSS:65,pathogens:92,N:88,P:85,clarity:24},
+  steps:[
+    {c:"#a08060",t:"Flow velocity reduced to ~0.3 m/s for settling"},
+    {c:"#907050",t:"Inorganic particles (sp.gr. 2.65, ≥0.15mm) settle"},
+    {c:"#b09070",t:"Grit removed protects pumps from abrasion"},
+    {c:"#806040",t:"Non-putrescible — sent to landfill or land raising"},
+  ],
+  stats:[{v:"10–20%",l:"BOD reduced"},{v:"20–40%",l:"Grit/SS out"},{v:"0.3 m/s",l:"Flow velocity"},{v:"Landfill",l:"Grit disposal"}],
+  draw:drawGrit
+},{
+  id:"primary",name:"Primary Settling",type:"Primary",col:"#d4821a",
+  desc:"Sedimentation tanks allow gravity to settle organic suspended solids. Four settling types occur; sludge collects at base and is pumped to digester.",
+  wq:{BOD:62,TSS:36,pathogens:80,N:78,P:73,clarity:42},
+  steps:[
+    {c:"#d4821a",t:"Type I: Discrete settling — sand/grit settle individually"},
+    {c:"#e09020",t:"Type II: Flocculent settling — particles grow by collision"},
+    {c:"#c07010",t:"Type III: Hindered zone settling — mass movement"},
+    {c:"#b06000",t:"Type IV: Compression — sludge compacts at base"},
+    {c:"#d4821a",t:"Effluent overflows weir · sludge pumped to digester"},
+  ],
+  stats:[{v:"30–35%",l:"BOD out"},{v:"60–65%",l:"Solids out"},{v:"25–75%",l:"Bacteria out"},{v:"Primary",l:"Sludge type"}],
+  draw:drawPrimary
+},{
+  id:"bio",name:"Biological Treatment",type:"Secondary",col:"#00d4a0",
+  desc:"Aerobic microorganisms digest dissolved organics in the aeration tank. Activated sludge process: air diffusers feed bacteria, secondary clarifier settles biomass.",
+  wq:{BOD:12,TSS:16,pathogens:42,N:48,P:44,clarity:76},
+  steps:[
+    {c:"#00d4a0",t:"Aeration tank — compressed air feeds aerobic bacteria"},
+    {c:"#00b080",t:"Microorganism floc (MLSS 2–4 g/l) digests organics"},
+    {c:"#009060",t:"Secondary clarifier settles biological floc"},
+    {c:"#007a50",t:"Return activated sludge (RAS) recycled to tank"},
+    {c:"#00d4a0",t:"Waste activated sludge (WAS) → sludge treatment"},
+  ],
+  stats:[{v:"~85%",l:"BOD removed"},{v:"~85%",l:"SS removed"},{v:"4–8 hr",l:"HRT"},{v:"Aerobic",l:"Process"}],
+  draw:drawBio
+},{
+  id:"tertiary",name:"Tertiary / Disinfection",type:"Advanced",col:"#9b6bff",
+  desc:"Final polishing — sand filtration, nutrient (N, P) removal, UV irradiation or chlorination kills remaining pathogens before safe discharge.",
+  wq:{BOD:3,TSS:4,pathogens:3,N:10,P:7,clarity:95},
+  steps:[
+    {c:"#9b6bff",t:"Sand/membrane filtration removes residual SS"},
+    {c:"#7b4bdf",t:"Nitrification → denitrification removes nitrogen"},
+    {c:"#8b5bef",t:"Chemical phosphorus precipitation"},
+    {c:"#ab7bff",t:"UV irradiation at 254nm — destroys pathogen DNA"},
+    {c:"#6b3bcf",t:"Chlorination backup · residual Cl₂ ≤1.5 mg/l"},
+  ],
+  stats:[{v:"95%+",l:"BOD removed"},{v:"UV/Cl₂",l:"Disinfection"},{v:"N & P",l:"Nutrients"},{v:"≤5 mg/l",l:"Final BOD"}],
+  draw:drawTertiary
+},{
+  id:"effluent",name:"Treated Effluent",type:"Output",col:"#00d4a0",
+  desc:"Treated water meets all regulatory standards. Discharged to river, lake or sea — or reused for irrigation (boosts crop yield ~33%). Aquatic life recovers.",
+  wq:{BOD:2,TSS:2,pathogens:1,N:8,P:5,clarity:99},
+  steps:[
+    {c:"#00d4a0",t:"BOD ≤20 mg/l · TSS ≤30 mg/l · pH 6–9"},
+    {c:"#00b080",t:"Nitrate ≤30 mg/l · Phosphate ≤10 mg/l"},
+    {c:"#009060",t:"Residual chlorine ≤1.5 mg/l confirmed"},
+    {c:"#007a50",t:"Discharge to river / lake / sea safely"},
+    {c:"#00d4a0",t:"Alternative: crop irrigation — +33% yield boost"},
+  ],
+  stats:[{v:"98%+",l:"BOD removed"},{v:"99%+",l:"Pathogens"},{v:"Clean",l:"Status"},{v:"Reuse",l:"Irrigation"}],
+  draw:drawEffluent
+}
+];
+
+// ── CANVAS HELPERS ──────────────────────────────────────────────────────────
+function clr(){cx.clearRect(0,0,W,H);}
+function bg(){
+  const g=cx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"#0a0f1a");g.addColorStop(1,"#0d1422");
+  cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  // subtle grid
+  cx.save();cx.strokeStyle="rgba(255,255,255,0.025)";cx.lineWidth=1;
+  for(let x=0;x<=W;x+=60){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke();}
+  for(let y=0;y<=H;y+=60){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke();}
+  cx.restore();
+}
+
+function rr(x,y,w,h,r,fill,stroke,lw=1){
+  cx.beginPath();
+  cx.moveTo(x+r,y);cx.lineTo(x+w-r,y);cx.arcTo(x+w,y,x+w,y+r,r);
+  cx.lineTo(x+w,y+h-r);cx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  cx.lineTo(x+r,y+h);cx.arcTo(x,y+h,x,y+h-r,r);
+  cx.lineTo(x,y+r);cx.arcTo(x,y,x+r,y,r);cx.closePath();
+  if(fill){cx.fillStyle=fill;cx.fill();}
+  if(stroke){cx.strokeStyle=stroke;cx.lineWidth=lw;cx.stroke();}
+}
+
+function t(s,x,y,sz,col,align="center",w="400"){
+  cx.save();cx.font=`${w} ${sz}px 'DM Sans',system-ui`;
+  cx.fillStyle=col;cx.textAlign=align;cx.textBaseline="middle";cx.fillText(s,x,y);cx.restore();
+}
+
+function mt(s,x,y,sz,col,lh=18){
+  s.split("\n").forEach((l,i)=>t(l,x,y+(i-(s.split("\n").length-1)/2)*lh,sz,col));
+}
+
+function arrow(x1,y1,x2,y2,col,lw=2,dash=[]){
+  cx.save();cx.strokeStyle=col;cx.lineWidth=lw;cx.lineCap="round";
+  cx.setLineDash(dash);
+  cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();
+  cx.setLineDash([]);
+  const a=Math.atan2(y2-y1,x2-x1);
+  cx.fillStyle=col;cx.beginPath();
+  cx.moveTo(x2,y2);
+  cx.lineTo(x2-10*Math.cos(a-.4),y2-10*Math.sin(a-.4));
+  cx.lineTo(x2-10*Math.cos(a+.4),y2-10*Math.sin(a+.4));
+  cx.closePath();cx.fill();cx.restore();
+}
+
+function poly(pts,col,lw=2,dash=[]){
+  if(pts.length<2)return;
+  cx.save();cx.strokeStyle=col;cx.lineWidth=lw;cx.lineCap="round";cx.lineJoin="round";
+  cx.setLineDash(dash);cx.beginPath();cx.moveTo(pts[0][0],pts[0][1]);
+  pts.slice(1).forEach(p=>cx.lineTo(p[0],p[1]));cx.stroke();
+  cx.setLineDash([]);
+  const n=pts.length;const[ax2,ay2]=pts[n-2];const[bx,by]=pts[n-1];
+  const a=Math.atan2(by-ay2,bx-ax2);
+  cx.fillStyle=col;cx.beginPath();cx.moveTo(bx,by);
+  cx.lineTo(bx-11*Math.cos(a-.4),by-11*Math.sin(a-.4));
+  cx.lineTo(bx-11*Math.cos(a+.4),by-11*Math.sin(a+.4));
+  cx.closePath();cx.fill();cx.restore();
+}
+
+// Flowing particles
+class Particle{
+  constructor(path,col,sz,alpha,phase){
+    this.path=path;this.col=col;this.sz=sz;this.alpha=alpha;
+    this.t=phase??Math.random();
+    this.s=0.0025*(0.7+Math.random()*.6);
+  }
+  step(){this.t=(this.t+this.s*spd)%1;}
+  xy(){
+    const n=this.path.length-1;
+    const i=Math.min(Math.floor(this.t*n),n-1);
+    const lt=this.t*n-i;
+    const[x1,y1]=this.path[i];const[x2,y2]=this.path[i+1];
+    return[x1+(x2-x1)*lt,y1+(y2-y1)*lt];
+  }
+  draw(){
+    const[px,py]=this.xy();
+    cx.save();cx.globalAlpha=this.alpha;cx.fillStyle=this.col;
+    cx.beginPath();cx.arc(px,py,this.sz,0,Math.PI*2);cx.fill();
+    // glow
+    cx.globalAlpha=this.alpha*.25;
+    cx.shadowColor=this.col;cx.shadowBlur=8;
+    cx.beginPath();cx.arc(px,py,this.sz*1.4,0,Math.PI*2);cx.fill();
+    cx.restore();
+  }
+}
+
+// wave helper
+function wave(x,y,w2,amp,freq,col,alpha,phase=0){
+  cx.save();cx.globalAlpha=alpha;cx.strokeStyle=col;cx.lineWidth=1.5;
+  cx.beginPath();
+  for(let i=0;i<=w2;i+=2){
+    const wy=y+Math.sin((i/w2)*Math.PI*2*freq+phase)*amp;
+    i===0?cx.moveTo(x+i,wy):cx.lineTo(x+i,wy);
+  }cx.stroke();cx.restore();
+}
+
+// bubble
+function bubbles(bx,by,bw2,bh,col,count){
+  for(let i=0;i<count;i++){
+    const px=(bx+10+i*(bw2-20)/count+Math.sin(tick*.05+i)*4);
+    const py=by+bh-((tick*.7+i*20)%bh)-5;
+    cx.save();cx.globalAlpha=.5;cx.strokeStyle=col;cx.lineWidth=1;
+    cx.beginPath();cx.arc(px,py,3+i%3,0,Math.PI*2);cx.stroke();cx.restore();
+  }
+}
+
+function glow(x,y,r,col,a=.15){
+  cx.save();cx.globalAlpha=a;
+  const g=cx.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,col);g.addColorStop(1,"transparent");
+  cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,Math.PI*2);cx.fill();
+  cx.restore();
+}
+
+// ── SHARED FLOWCHART (mini overview at top) ──────────────────────────────────
+const MINI={
+  nodes:[
+    {id:0,x:30, y:20,w:80,h:36,label:"Raw WW",    col:"#4a6fa0"},
+    {id:1,x:140,y:20,w:80,h:36,label:"Screening", col:"#c89040"},
+    {id:2,x:250,y:20,w:90,h:36,label:"Grit",      col:"#a08060"},
+    {id:3,x:370,y:20,w:110,h:36,label:"1° Settling",col:"#d4821a"},
+    {id:4,x:510,y:20,w:100,h:36,label:"Biological",col:"#00d4a0"},
+    {id:5,x:640,y:20,w:110,h:36,label:"Tertiary",  col:"#9b6bff"},
+    {id:6,x:780,y:20,w:90,h:36,label:"Effluent",   col:"#00d4a0"},
+  ]
+};
+
+function drawMiniFlow(){
+  // background strip
+  rr(20,10,850,56,8,"rgba(255,255,255,0.03)","rgba(255,255,255,0.06)",1);
+  MINI.nodes.forEach((n,i)=>{
+    const isActive=(i===cur);
+    const isPast=(i<cur);
+    const alpha=isActive?1:isPast?.7:.35;
+    cx.save();cx.globalAlpha=alpha;
+    rr(n.x,n.y,n.w,n.h,6,isActive?n.col+"30":"rgba(255,255,255,0.04)",isActive?n.col:"rgba(255,255,255,0.15)",isActive?1.5:1);
+    t(n.label,n.x+n.w/2,n.y+n.h/2,9,isActive?n.col:"#8a9bc4");
+    cx.restore();
+    if(isActive){
+      // pulsing dot below
+      const pa=.5+Math.sin(tick*.08)*.4;
+      cx.save();cx.globalAlpha=pa;cx.fillStyle=n.col;
+      cx.beginPath();cx.arc(n.x+n.w/2,n.y+n.h+6,3,0,Math.PI*2);cx.fill();
+      cx.restore();
+    }
+    // connector arrow
+    if(i<MINI.nodes.length-1){
+      const nx=MINI.nodes[i+1];
+      const acol=isPast?"rgba(0,212,160,0.5)":"rgba(255,255,255,0.15)";
+      arrow(n.x+n.w+2,n.y+18,nx.x-2,nx.y+18,acol,1);
+    }
+  });
+  // BOD trail label
+  t("BOD: 300 → 200 → 150 → 100 → 20 → 5 → <5 mg/l",440,78,9,"rgba(255,255,255,0.3)");
+}
+
+// ── PARTICLE PATHS ─────────────────────────────────────────────────────────
+// Main horizontal flow across bottom of each stage canvas
+const YF=300; // main flow Y
+const mainPath=[
+  [0,YF],[100,YF],[200,YF],[340,YF],[500,YF],[650,YF],[820,YF],[980,YF],[W,YF]
+];
+
+let flowParticles=[];
+function initParticles(){
+  flowParticles=[];
+  for(let i=0;i<32;i++){
+    const progress=i/32;
+    // colour shifts dirty→clean based on position
+    const r=Math.round(74*(1-progress)+0*progress);
+    const g=Math.round(111*(1-progress)+212*progress);
+    const b=Math.round(160*(1-progress)+160*progress);
+    const col=`rgb(${r},${g},${b})`;
+    flowParticles.push(new Particle(mainPath,col,4+Math.random()*2,.85,i/32));
+  }
+  // sludge down particles
+  const sludgePath=[[560,380],[560,480],[560,560],[490,560],[490,520]];
+  for(let i=0;i<8;i++) flowParticles.push(new Particle(sludgePath,"#d4821a",3.5,.7,i/8));
+  // return sludge
+  const returnPath=[[700,420],[700,500],[580,500],[500,420]];
+  for(let i=0;i<8;i++) flowParticles.push(new Particle(returnPath,"#9b6bff",3,.65,i/8));
+}
+initParticles();
+
+// ── DRAW FUNCTIONS ──────────────────────────────────────────────────────────
+
+function drawRaw(){
+  bg();drawMiniFlow();
+  const t2=tick;
+  // pipe from left
+  rr(0,270,80,60,0,"#0d1828","#4a6fa044",1);
+  arrow(0,300,78,300,"#4a6fa0",3);
+  t("Sewer\ninlet",36,246,9,"#4a6fa0");
+
+  // main holding tank
+  const TX=90,TY=140,TW=400,TH=300;
+  rr(TX,TY,TW,TH,16,"#0d1a2e","#4a6fa066",1.5);
+
+  // water body gradient
+  const wg=cx.createLinearGradient(0,TY+40,0,TY+TH);
+  wg.addColorStop(0,"rgba(50,80,130,0.3)");wg.addColorStop(1,"rgba(30,50,100,0.5)");
+  cx.save();cx.beginPath();rr(TX+2,TY+60,TW-4,TH-100,10,null,null);cx.clip();
+  cx.fillStyle=wg;cx.fill();
+  wave(TX+2,TY+72,TW-4,5,3,"#4a6fa0",.4,t2*.035);
+  wave(TX+2,TY+78,TW-4,3,4,"#3a5f90",.25,t2*.025+1);
+  cx.restore();
+
+  // floating debris (animated drift)
+  const debris=[
+    {x:130,y:180,w:40,h:14,col:"#6a4020",lbl:"Wood / rag"},
+    {x:220,y:195,w:32,h:10,col:"#4a3010",lbl:"Plastic"},
+    {x:340,y:175,w:28,h:12,col:"#5a3818",lbl:"Debris"},
+    {x:400,y:200,w:22,h:8, col:"#7a5030",lbl:"Paper"},
+  ];
+  debris.forEach((d,i)=>{
+    const ox=Math.sin(t2*.025+i)*5;
+    const oy=Math.sin(t2*.02+i*.7)*3;
+    rr(d.x+ox,d.y+oy,d.w,d.h,4,d.col,d.col+"88",1);
+    t(d.lbl,d.x+d.w/2+ox,d.y+d.h+10,8,"#a07050");
+  });
+
+  // suspended particles
+  const pp=[[140,260],[180,240],[230,270],[290,250],[350,265],[400,240],[440,260],[200,300],[370,290]];
+  pp.forEach((p,i)=>{
+    const ox=Math.sin(t2*.04+i)*4;const oy=Math.cos(t2*.035+i*.8)*4;
+    cx.save();cx.globalAlpha=.5;cx.fillStyle="#4a6fa0";
+    cx.beginPath();cx.arc(p[0]+ox,p[1]+oy,4+(i%3),0,Math.PI*2);cx.fill();cx.restore();
+  });
+
+  // sediment at bottom
+  for(let i=0;i<18;i++){
+    const gx=TX+15+i*22;
+    cx.save();cx.globalAlpha=.55;cx.fillStyle=`hsl(${30+i*3},35%,${30+i%4*3}%)`;
+    cx.beginPath();cx.ellipse(gx,TY+TH-30,7+i%4,4,0,0,Math.PI*2);cx.fill();cx.restore();
+  }
+  t("Grit & settled solids",TX+TW/2,TY+TH-16,9,"#807060");
+
+  // flow arrow to next stage
+  rr(TX+TW,270,40,60,0,"#0d1828",null);
+  arrow(TX+TW,300,TX+TW+38,300,"#4a6fa0",2.5);
+
+  // characteristics panel
+  const PX=530,PY=140;
+  rr(PX,PY,490,300,14,"rgba(10,20,40,0.8)","#4a6fa040",1);
+  t("Influent characteristics",PX+245,PY+22,12,"#8aabcc","center","500");
+
+  const rows=[
+    ["Parameter","Typical range","Status"],
+    ["BOD₅","200–400 mg/l","Critical"],
+    ["Suspended Solids","200–350 mg/l","Critical"],
+    ["Pathogens","Very high","Critical"],
+    ["Ammonia (NH₃)","20–50 mg/l","High"],
+    ["Phosphorus","5–15 mg/l","High"],
+    ["pH","6.5–7.5","Moderate"],
+    ["Turbidity","Very high","Critical"],
+  ];
+  rows.forEach((r,i)=>{
+    const ry=PY+46+i*31;
+    if(i===0){
+      rr(PX+10,ry-10,470,24,4,"rgba(255,255,255,0.05)",null);
+      t(r[0],PX+90,ry+2,9,"#4a6fa0","center","500");
+      t(r[1],PX+270,ry+2,9,"#4a6fa0","center","500");
+      t(r[2],PX+430,ry+2,9,"#4a6fa0","center","500");
+      return;
+    }
+    // bar
+    const pct=[1,1,.95,.65,.55,.5,.95][i-1];
+    rr(PX+14,ry-8,460,22,3,"rgba(255,255,255,0.03)",null);
+    rr(PX+14,ry-8,460*pct,22,3,["#ff404022","#ff404022","#ff600020","#ff800018","#ff900014","#4488ff15","#ff600020"][i-1],null);
+    t(r[0],PX+90,ry+3,9,"#8a9bc4","center");
+    t(r[1],PX+270,ry+3,9,"#8a9bc4","center");
+    const statusCol=r[2]==="Critical"?"#ff6060":r[2]==="High"?"#ffb830":"#60d060";
+    rr(PX+390,ry-6,96,18,4,statusCol+"22",statusCol+"44",1);
+    t(r[2],PX+438,ry+3,8,statusCol,"center");
+  });
+
+  flowParticles.forEach(p=>{p.step();p.draw();});
+}
+
+function drawScreening(){
+  bg();drawMiniFlow();
+  const t2=tick;
+
+  // ── INCOMING FLOW ──
+  rr(0,270,60,60,0,"#0d1828","#c8904044",1);
+  arrow(0,300,58,300,"#c89040",3);
+
+  // ── BAR SCREEN UNIT ──
+  rr(60,120,200,320,16,"#0e1c30","#c8904055",1.5);
+  t("Bar Screen",160,140,11,"#c89040","center","500");
+  t("Coarse → Medium → Fine",160,156,8,"#a07030");
+
+  // animated screen bars
+  for(let i=0;i<9;i++){
+    const bx=80+i*15;
+    cx.save();cx.strokeStyle="#8a6020";cx.lineWidth=6;cx.lineCap="round";cx.globalAlpha=.75;
+    cx.beginPath();cx.moveTo(bx,170);cx.lineTo(bx-18,390);cx.stroke();cx.restore();
+  }
+
+  // water flowing through
+  cx.save();cx.globalAlpha=.3;
+  for(let i=0;i<5;i++){
+    wave(200,200+i*25,55,2,2,"#c89040",.5,t2*.04+i);
+  }cx.restore();
+
+  // debris CAUGHT on bars
+  const caught=[
+    {x:88,y:205,w:32,h:11,col:"#7a4020",lbl:"Rag"},
+    {x:100,y:250,w:26,h:9, col:"#6a3810",lbl:"Wood"},
+    {x:88,y:295,w:22,h:8, col:"#8a5030",lbl:"Cloth"},
+    {x:100,y:335,w:18,h:7, col:"#7a4818",lbl:"Paper"},
+  ];
+  caught.forEach(d=>{
+    rr(d.x,d.y,d.w,d.h,4,d.col,d.col+"88",1);
+    t(d.lbl,d.x+d.w/2+20,d.y+d.h/2,8,"#aa7050");
+  });
+
+  // screenings exit arrow (down)
+  arrow(150,440,150,510,"#aa7030",2,[6,4]);
+  rr(90,510,120,40,8,"#0d1828","#aa703055",1);
+  t("Screenings",150,530,9,"#aa7050");
+  arrow(150,550,150,580,"#aa7030",2,[5,5]);
+  t("→ Landfill",150,592,9,"#808060");
+
+  // ── FLOW AFTER SCREEN ──
+  arrow(260,300,300,300,"#b07830",2.5);
+
+  // ── COMMINUTOR ──
+  const CX2=300,CY=180,CW=160,CH=240;
+  rr(CX2,CY,CW,CH,16,"#0e1c2c","#b0783055",1.5);
+  t("Comminutor",CX2+CW/2,CY+18,10,"#c89040","center","500");
+  t("Grinds solids to ~6mm",CX2+CW/2,CY+32,8,"#907030");
+
+  // rotating drum
+  const DCX=CX2+CW/2,DCY=CY+CH/2;
+  cx.save();cx.translate(DCX,DCY);cx.rotate(t2*.03);
+  cx.strokeStyle="#c89040";cx.lineWidth=3;cx.globalAlpha=.7;
+  cx.beginPath();cx.arc(0,0,45,0,Math.PI*2);cx.stroke();
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    cx.beginPath();cx.moveTo(Math.cos(a)*15,Math.sin(a)*15);cx.lineTo(Math.cos(a)*42,Math.sin(a)*42);cx.stroke();
+  }cx.restore();
+  // cutter sparks
+  for(let i=0;i<3;i++){
+    const sa=(t2*.04+i*1.2)%(Math.PI*2);
+    const sx=DCX+Math.cos(sa)*46;const sy=DCY+Math.sin(sa)*46;
+    cx.save();cx.globalAlpha=.8;cx.fillStyle="#ffb830";
+    cx.beginPath();cx.arc(sx,sy,2,0,Math.PI*2);cx.fill();cx.restore();
+  }
+
+  // ── AFTER COMMINUTOR ──
+  arrow(460,300,510,300,"#a07028",2.5);
+
+  // ── FLOW PANEL ──
+  const PX=510,PY=120;
+  rr(PX,PY,520,320,14,"rgba(8,16,32,0.8)","#c8904040",1);
+  t("Screening process — cross-section",PX+260,PY+22,12,"#c8a060","center","500");
+
+  // Screen size comparison
+  const types=[
+    {y:PY+60, name:"Coarse screen",gap:"≥50mm",removes:"Large debris, dead animals",col:"#a07030",pct:.12},
+    {y:PY+130,name:"Medium screen",gap:"6–40mm",removes:"Cloth, paper, wood chips",col:"#b08040",pct:.22},
+    {y:PY+200,name:"Fine screen",gap:"1.5–3mm",removes:"20% of suspended solids",col:"#c89050",pct:.38},
+  ];
+  types.forEach(s=>{
+    rr(PX+14,s.y-14,492,50,6,"rgba(255,255,255,0.03)","rgba(255,255,255,0.06)",1);
+    t(s.name,PX+110,s.y+10,10,s.col,"center","500");
+    t(`Gap: ${s.gap}`,PX+110,s.y+26,8,"#8a7050","center");
+    t(s.removes,PX+310,s.y+10,9,"#9a9080","center");
+    // removal bar
+    rr(PX+440,s.y+2,60,16,4,"rgba(255,255,255,0.06)",null);
+    rr(PX+440,s.y+2,60*s.pct,16,4,s.col+"55",null);
+    t(`${Math.round(s.pct*100)}% SS`,PX+475,s.y+10,8,s.col,"center");
+  });
+  rr(PX+14,PY+268,492,40,6,"rgba(0,212,160,0.06)","rgba(0,212,160,0.2)",1);
+  t("Total preliminary BOD reduction: 15–30%",PX+260,PY+288,10,"#00d4a0","center");
+
+  flowParticles.forEach(p=>{p.step();p.draw();});
+}
+
+function drawGrit(){
+  bg();drawMiniFlow();
+  const t2=tick;
+
+  rr(0,270,60,60,0,"#0d1828","#a0806044",1);
+  arrow(0,300,58,300,"#a08060",3);
+
+  // main grit chamber
+  const TX=60,TY=130,TW=460,TH=310;
+  rr(TX,TY,TW,TH,16,"#0d1a28","#a0806055",1.5);
+  t("Grit Chamber — Horizontal Flow",TX+TW/2,TY+20,12,"#c0a070","center","500");
+  t("Velocity: 0.3 m/s",TX+TW/2,TY+36,9,"#908060");
+
+  // water fill
+  cx.save();cx.beginPath();rr(TX+2,TY+50,TW-4,TH-90,8,null,null);cx.clip();
+  const wg=cx.createLinearGradient(0,TY+50,0,TY+TH);
+  wg.addColorStop(0,"rgba(80,100,80,0.2)");wg.addColorStop(1,"rgba(40,60,40,0.35)");
+  cx.fillStyle=wg;cx.fill();
+  wave(TX+2,TY+58,TW-4,4,4,"#a08060",.35,t2*.025);
+  cx.restore();
+
+  // velocity arrows (slow flow)
+  for(let i=0;i<5;i++){
+    const ay=TY+100+i*38;
+    cx.save();cx.globalAlpha=.2;cx.strokeStyle="#a08060";cx.lineWidth=1.5;cx.setLineDash([10,8]);
+    cx.beginPath();cx.moveTo(TX+30,ay);cx.lineTo(TX+TW-30,ay);cx.stroke();
+    cx.setLineDash([]);cx.restore();
+    // small arrow
+    cx.save();cx.globalAlpha=.4;cx.fillStyle="#a08060";
+    cx.beginPath();const ax2=TX+TW-35;
+    cx.moveTo(ax2,ay);cx.lineTo(ax2-8,ay-4);cx.lineTo(ax2-8,ay+4);cx.closePath();cx.fill();cx.restore();
+  }
+  t("← Reduced horizontal velocity →",TX+TW/2,TY+300,8,"#706050");
+
+  // particles settling
+  const gparts=[
+    {sx:120,col:"#8B7355",r:7},{sx:170,col:"#6B5335",r:5},
+    {sx:220,col:"#9B8365",r:6},{sx:280,col:"#7B6345",r:5},
+    {sx:340,col:"#8B7355",r:7},{sx:400,col:"#6B5335",r:4},
+    {sx:440,col:"#9B8365",r:6},{sx:490,col:"#8B7355",r:5},
+  ];
+  gparts.forEach((p,i)=>{
+    const maxDrop=TH-120;
+    const prog=(t2*.25+i*28)%maxDrop;
+    const py=TY+52+prog;
+    cx.save();cx.globalAlpha=.7;cx.fillStyle=p.col;
+    cx.beginPath();cx.arc(p.sx,py,p.r,0,Math.PI*2);cx.fill();
+    // settling tail
+    cx.globalAlpha=.15;cx.strokeStyle=p.col;cx.lineWidth=p.r*0.7;cx.setLineDash([2,3]);
+    cx.beginPath();cx.moveTo(p.sx,TY+52);cx.lineTo(p.sx,py);cx.stroke();
+    cx.setLineDash([]);cx.restore();
+  });
+
+  // grit layer at bottom (built-up)
+  const gritH=28+Math.sin(t2*.015)*2;
+  const gg=cx.createLinearGradient(0,TY+TH-gritH-50,0,TY+TH-50);
+  gg.addColorStop(0,"rgba(139,115,85,0)");gg.addColorStop(1,"rgba(139,115,85,0.5)");
+  cx.fillStyle=gg;cx.beginPath();
+  cx.moveTo(TX+2,TY+TH-50-gritH);
+  for(let i=0;i<=TW-4;i+=4){
+    cx.lineTo(TX+2+i,TY+TH-50-gritH+Math.sin(i*.15)*4);
+  }
+  cx.lineTo(TX+TW-2,TY+TH-50);cx.lineTo(TX+2,TY+TH-50);cx.closePath();cx.fill();
+  for(let i=0;i<22;i++){
+    const gx=TX+20+i*20;
+    cx.save();cx.globalAlpha=.5;cx.fillStyle=`hsl(${28+i%5*5},38%,${35+i%4*4}%)`;
+    cx.beginPath();cx.ellipse(gx,TY+TH-58,7+i%5,4,Math.sin(i*.8)*.3,0,Math.PI*2);cx.fill();cx.restore();
+  }
+  t("Settled grit layer (sand, gravel, eggshells, bone fragments)",TX+TW/2,TY+TH-40,8,"#a09070");
+
+  // grit removal
+  const GRX=TX+TW/2;
+  cx.save();cx.strokeStyle="#8B7355";cx.lineWidth=2;cx.setLineDash([5,4]);
+  cx.beginPath();cx.moveTo(GRX,TY+TH-20);cx.lineTo(GRX,TY+TH+50);cx.stroke();
+  cx.setLineDash([]);cx.restore();
+  arrow(GRX,TY+TH+48,GRX,TY+TH+80,"#8B7355",2);
+  rr(GRX-65,TY+TH+80,130,35,8,"#0d1828","#8B735555",1);
+  t("Grit → Landfill",GRX,TY+TH+97,9,"#a08860");
+
+  arrow(TX+TW,300,TX+TW+55,300,"#a08060",2.5);
+
+  // right panel
+  const PX=570,PY=130;
+  rr(PX,PY,470,310,14,"rgba(8,14,26,0.85)","#a0806040",1);
+  t("Grit chamber specifications",PX+235,PY+22,12,"#c0a070","center","500");
+  const specs=[
+    ["Flow velocity","0.3 m/s (allows settling)"],["Horizontal type","Most common design"],
+    ["Particle target","SG 2.65, diameter ≥0.15mm"],["Detention time","~1 minute"],
+    ["BOD reduction","10–20%"],["Solids removal","20–40% of remaining SS"],
+    ["Grit disposal","Landfill / land raising"],["Advantage","Protects downstream pumps"],
+  ];
+  specs.forEach((s,i)=>{
+    const sy=PY+46+i*30;
+    rr(PX+12,sy-8,446,24,3,i%2?"rgba(255,255,255,0.02)":"rgba(255,255,255,0.04)",null);
+    t(s[0],PX+130,sy+4,9,"#908070","center");
+    t(s[1],PX+340,sy+4,9,"#c0a080","center");
+  });
+  flowParticles.forEach(p=>{p.step();p.draw();});
+}
+
+function drawPrimary(){
+  bg();drawMiniFlow();
+  const t2=tick;
+
+  rr(0,270,60,60,0,"#0d1828","#d4821a44",1);
+  arrow(0,300,58,300,"#d4821a",3);
+
+  // main tank
+  const TX=60,TY=120,TW=480,TH=320;
+  rr(TX,TY,TW,TH,16,"#0d1824","#d4821a55",1.5);
+  t("Primary Sedimentation Tank",TX+TW/2,TY+20,12,"#e09030","center","500");
+
+  // zone dividers
+  cx.save();cx.strokeStyle="rgba(255,255,255,0.1)";cx.lineWidth=1;cx.setLineDash([4,4]);
+  cx.beginPath();cx.moveTo(TX+120,TY+35);cx.lineTo(TX+120,TY+TH-10);cx.stroke();
+  cx.beginPath();cx.moveTo(TX+TW-120,TY+35);cx.lineTo(TX+TW-120,TY+TH-10);cx.stroke();
+  cx.setLineDash([]);cx.restore();
+  t("Inlet",TX+60,TY+38,8,"rgba(255,255,255,0.3)");
+  t("Settling zone",TX+TW/2,TY+38,8,"rgba(255,255,255,0.3)");
+  t("Outlet",TX+TW-60,TY+38,8,"rgba(255,255,255,0.3)");
+
+  // water body
+  cx.save();cx.beginPath();rr(TX+2,TY+50,TW-4,TH-110,8,null,null);cx.clip();
+  const wg=cx.createLinearGradient(0,TY+50,0,TY+TH);
+  wg.addColorStop(0,"rgba(160,100,20,0.15)");wg.addColorStop(1,"rgba(80,50,10,0.3)");
+  cx.fillStyle=wg;cx.fill();
+  wave(TX+2,TY+58,TW-4,4,4,"#d4821a",.3,t2*.02);
+  cx.restore();
+
+  // 4 settling types with particles
+  const settleTypes=[
+    {xs:[110,130,150],oy:70, col:"#8B7355",r:6,label:"Type I\nDiscrete"},
+    {xs:[230,255,280,300],oy:65,col:"#d4821a",r:5,label:"Type II\nFlocculent"},
+    {xs:[360,385,410],oy:60,col:"#c07010",r:7,label:"Type III\nHindered"},
+    {xs:[470,490,510,530],oy:55,col:"#7a4020",r:8,label:"Type IV\nCompression"},
+  ];
+  settleTypes.forEach((st,si)=>{
+    const maxD=TH-130-st.oy;
+    st.xs.forEach((sx,pi)=>{
+      const spd2=[1,.7,.4,.2][si];
+      const prog=(t2*spd2*.18+pi*30+si*50)%maxD;
+      const py=TY+55+st.oy+prog;
+      cx.save();cx.globalAlpha=.65;cx.fillStyle=st.col;
+      cx.beginPath();cx.arc(sx,py,st.r,0,Math.PI*2);cx.fill();
+      cx.globalAlpha=.12;cx.strokeStyle=st.col;cx.lineWidth=st.r*.8;cx.setLineDash([2,3]);
+      cx.beginPath();cx.moveTo(sx,TY+55+st.oy);cx.lineTo(sx,py);cx.stroke();
+      cx.setLineDash([]);cx.restore();
+    });
+    mt(st.label,st.xs[Math.floor(st.xs.length/2)],TY+TH+30,8,"#a07040");
+  });
+
+  // Sludge blanket
+  const SY=TY+TH-80;
+  const sg=cx.createLinearGradient(0,SY,0,TY+TH-20);
+  sg.addColorStop(0,"rgba(80,40,10,0)");sg.addColorStop(1,"rgba(80,40,10,0.55)");
+  cx.fillStyle=sg;
+  cx.beginPath();cx.moveTo(TX+2,SY);
+  for(let i=0;i<=TW-4;i+=4){cx.lineTo(TX+2+i,SY+Math.sin(i*.08+t2*.01)*4);}
+  cx.lineTo(TX+TW-2,TY+TH-20);cx.lineTo(TX+2,TY+TH-20);cx.closePath();cx.fill();
+  t("Primary sludge settling at base",TX+TW/2,TY+TH-40,9,"#d4821a");
+
+  // weir
+  cx.save();cx.strokeStyle="#d4821a";cx.lineWidth=4;cx.lineCap="round";
+  cx.beginPath();cx.moveTo(TX+TW-118,TY+40);cx.lineTo(TX+TW-118,TY+100);cx.stroke();cx.restore();
+  t("Weir",TX+TW-100,TY+70,8,"#d4821a","left");
+
+  // effluent out
+  arrow(TX+TW,300,TX+TW+50,300,"#d4821a",2.5);
+
+  // sludge pipe
+  cx.save();cx.strokeStyle="#d4821a";cx.lineWidth=2;cx.setLineDash([5,4]);
+  cx.beginPath();cx.moveTo(TX+TW/2,TY+TH-18);cx.lineTo(TX+TW/2,TY+TH+55);cx.stroke();
+  cx.setLineDash([]);cx.restore();
+  arrow(TX+TW/2,TY+TH+53,TX+TW/2,TY+TH+85,"#d4821a",2);
+  rr(TX+TW/2-80,TY+TH+85,160,35,8,"#0d1828","#d4821a55",1);
+  t("Primary sludge → digester",TX+TW/2,TY+TH+102,9,"#e09020");
+
+  // right panel
+  const PX=600,PY=120;
+  rr(PX,PY,440,320,14,"rgba(8,12,24,0.9)","#d4821a40",1);
+  t("Settling type comparison",PX+220,PY+22,11,"#e09030","center","500");
+  const stypes=[
+    {n:"Type I",sub:"Discrete",desc:"Sand/grit, constant settle velocity, low concentration",col:"#8B7355",removal:"50%"},
+    {n:"Type II",sub:"Flocculent",desc:"Organic — particles collide, grow heavier as they sink",col:"#d4821a",removal:"65%"},
+    {n:"Type III",sub:"Hindered",desc:"Dense zone — particles impede each other, move in mass",col:"#c07010",removal:"75%"},
+    {n:"Type IV",sub:"Compression",desc:"Max density — water squeezed from pores as compacted",col:"#7a4020",removal:"85%"},
+  ];
+  stypes.forEach((st,i)=>{
+    const sy=PY+46+i*64;
+    rr(PX+12,sy-4,416,56,6,"rgba(255,255,255,0.03)",st.col+"30",1);
+    cx.save();cx.fillStyle=st.col;cx.beginPath();cx.arc(PX+28,sy+24,7,0,Math.PI*2);cx.fill();cx.restore();
+    t(st.n,PX+80,sy+12,10,st.col,"center","500");
+    t(`(${st.sub})`,PX+80,sy+28,8,"#907050","center");
+    t(st.desc,PX+260,sy+20,8,"#9a9080","center");
+    rr(PX+385,sy+10,40,14,4,st.col+"22",st.col+"44",1);
+    t(st.removal,PX+405,sy+17,8,st.col,"center");
+  });
+  flowParticles.forEach(p=>{p.step();p.draw();});
+}
+
+function drawBio(){
+  bg();drawMiniFlow();
+  const t2=tick;
+
+  arrow(0,300,60,300,"#00d4a0",3);
+
+  // aeration tank
+  const AX=60,AY=100,AW=340,AH=360;
+  rr(AX,AY,AW,AH,16,"#0a1e1a","#00d4a055",1.5);
+  t("Aeration Tank",AX+AW/2,AY+20,12,"#00d4a0","center","500");
+  t("Suspended growth — aerobic",AX+AW/2,AY+36,8,"#00a870");
+
+  // water gradient
+  cx.save();cx.beginPath();rr(AX+2,AY+52,AW-4,AH-80,8,null,null);cx.clip();
+  const ag=cx.createLinearGradient(0,AY+52,0,AY+AH);
+  ag.addColorStop(0,"rgba(0,180,120,0.18)");ag.addColorStop(1,"rgba(0,100,80,0.32)");
+  cx.fillStyle=ag;cx.fill();
+  wave(AX+2,AY+60,AW-4,4,4,"#00d4a0",.3,t2*.04);
+  cx.restore();
+
+  // microorganism floc
+  const flocs=[{x:110,y:180},{x:165,y:210},{x:220,y:165},{x:280,y:200},{x:320,y:180},{x:115,y:270},{x:255,y:280},{x:340,y:250}];
+  flocs.forEach((f,i)=>{
+    const ox=Math.sin(t2*.04+i)*5;const oy=Math.cos(t2*.035+i)*4;
+    cx.save();
+    for(let j=0;j<6;j++){
+      const fa=j*(Math.PI*2/6)+t2*.015;
+      const fr=12;
+      cx.globalAlpha=.55;
+      cx.fillStyle=`hsl(${160+j*8},60%,${42+j*3}%)`;
+      cx.beginPath();cx.arc(f.x+ox+Math.cos(fa)*fr,f.y+oy+Math.sin(fa)*fr,5,0,Math.PI*2);cx.fill();
+    }
+    // centre
+    cx.globalAlpha=.7;cx.fillStyle="#00d4a0";
+    cx.beginPath();cx.arc(f.x+ox,f.y+oy,4,0,Math.PI*2);cx.fill();
+    cx.restore();
+  });
+
+  // air bubbles rising
+  bubbles(AX+AW/2,AY+AH-10,AW-20,AH-60,"#00d4a0",22);
+
+  // diffuser
+  rr(AX+20,AY+AH-18,AW-40,10,5,"#00503a","#00a87044",1);
+  for(let i=0;i<8;i++){
+    cx.save();cx.fillStyle="#00d4a0";cx.globalAlpha=.6;
+    cx.beginPath();cx.arc(AX+30+i*37,AY+AH-18,4,0,Math.PI*2);cx.fill();cx.restore();
+  }
+  t("Air diffusers — compressed air",AX+AW/2,AY+AH-4,8,"#007a50");
+
+  // air supply line
+  cx.save();cx.strokeStyle="#00a870";cx.lineWidth=2;cx.setLineDash([4,3]);
+  cx.beginPath();cx.moveTo(AX+AW/2,AY+AH+10);cx.lineTo(AX+AW/2,AY+AH+40);cx.stroke();cx.setLineDash([]);cx.restore();
+  arrow(AX+AW/2,AY+AH+38,AX+AW/2,AY+AH+60,"#00a870",2);
+  rr(AX+AW/2-55,AY+AH+60,110,28,6,"#0a1a14","#00a87044",1);
+  t("Air compressor",AX+AW/2,AY+AH+74,8,"#00c880");
+
+  // flow to clarifier
+  arrow(AX+AW,300,AX+AW+60,300,"#00d4a0",2.5);
+  t("MLSS",AX+AW+30,288,8,"#00a870");
+
+  // secondary clarifier
+  const CX2=460,CY=100,CW=200,CH=360;
+  rr(CX2,CY,CW,CH,16,"#0a1a16","#00d4a044",1.5);
+  t("Secondary\nClarifier",CX2+CW/2,CY+25,11,"#00d4a0","center","500");
+
+  // clear water zone
+  cx.save();cx.beginPath();rr(CX2+2,CY+52,CW-4,CH*0.45,8,null,null);cx.clip();
+  cx.fillStyle="rgba(0,180,120,0.1)";cx.fill();
+  wave(CX2+2,CY+60,CW-4,2,5,"#00d4a0",.25,t2*.025);
+  cx.restore();
+  t("Clarified effluent zone",CX2+CW/2,CY+90,8,"rgba(0,212,160,0.6)");
+
+  // settling bacteria
+  for(let i=0;i<6;i++){
+    const sfx=CX2+25+i*28;
+    const sfp=(t2*.15+i*18)%((CH-60)*.6)+CY+52;
+    cx.save();cx.globalAlpha=.4;cx.fillStyle="#00a870";
+    cx.beginPath();cx.arc(sfx,sfp,5,0,Math.PI*2);cx.fill();cx.restore();
+  }
+
+  // sludge blanket in clarifier
+  const cSY=CY+CH-90;
+  cx.save();cx.globalAlpha=.4;
+  const cg=cx.createLinearGradient(0,cSY,0,CY+CH-15);
+  cg.addColorStop(0,"rgba(0,80,50,0)");cg.addColorStop(1,"rgba(0,80,50,0.6)");
+  cx.fillStyle=cg;cx.fillRect(CX2+2,cSY,CW-4,CH-90);cx.restore();
+  t("Biological sludge",CX2+CW/2,cSY+25,8,"rgba(0,200,140,0.7)");
+  t("(bacteria floc)",CX2+CW/2,cSY+38,8,"rgba(0,200,140,0.5)");
+
+  // RAS arrow (return sludge loop)
+  poly([[CX2+CW/2,CY+CH-15],[CX2+CW/2,CY+CH+35],[AX+AW/2,CY+CH+35],[AX+AW/2,AY+AH]],"#9b6bff",2,[6,5]);
+  t("Return Activated Sludge (RAS)",AX+AW/2+160,CY+CH+24,8,"#9b6bff");
+
+  // WAS arrow
+  cx.save();cx.strokeStyle="#9b6bff";cx.lineWidth=1.5;cx.setLineDash([5,4]);
+  cx.beginPath();cx.moveTo(CX2+CW/2+30,CY+CH-15);cx.lineTo(CX2+CW/2+30,CY+CH+60);cx.stroke();
+  cx.setLineDash([]);cx.restore();
+  arrow(CX2+CW/2+30,CY+CH+58,CX2+CW/2+30,CY+CH+80,"#9b6bff",2);
+  t("WAS",CX2+CW/2+60,CY+CH+50,8,"#9b6bff","left");
+
+  // effluent weir
+  cx.save();cx.strokeStyle="#00d4a0";cx.lineWidth=3.5;
+  cx.beginPath();cx.moveTo(CX2+CW-20,CY+50);cx.lineTo(CX2+CW-20,CY+100);cx.stroke();cx.restore();
+  arrow(CX2+CW,300,CX2+CW+55,300,"#00c880",2.5);
+
+  // right panel
+  const PX=680,PY=100;
+  rr(PX,PY,360,360,14,"rgba(6,14,20,0.9)","#00d4a030",1);
+  t("Process parameters",PX+180,PY+22,11,"#00d4a0","center","500");
+  const params2=[
+    ["MLSS","2000–4000 mg/l","#00d4a0"],["SRT","5–15 days","#00b080"],
+    ["HRT","4–8 hours","#009060"],["F/M ratio","0.2–0.6 /d","#007a50"],
+    ["DO","1–3 mg/l","#00d4a0"],["pH","6.5–8.0","#00b080"],
+    ["Temp","10–35°C","#009060"],["BOD removal","~85%","#00d4a0"],
+  ];
+  params2.forEach(([k,v,col],i)=>{
+    const py2=PY+50+i*36;
+    rr(PX+12,py2-10,336,28,4,i%2?"rgba(0,212,160,0.03)":"rgba(0,212,160,0.06)",null);
+    t(k,PX+120,py2+4,9,"#5a9a80","center");
+    t(v,PX+260,py2+4,10,col,"center","500");
+  });
+  flowParticles.forEach(p=>{p.step();p.draw();});
+}
+
+function drawTertiary(){
+  bg();drawMiniFlow();
+  const t2=tick;
+
+  arrow(0,300,60,300,"#9b6bff",3);
+
+  // sand filter
+  const FX=60,FY=100,FW=190,FH=360;
+  rr(FX,FY,FW,FH,16,"#12101e","#9b6bff44",1.5);
+  t("Sand Filter",FX+FW/2,FY+18,11,"#9b6bff","center","500");
+  t("Removes residual SS",FX+FW/2,FY+33,8,"#6b4baf");
+
+  // filter layers
+  const layers=[
+    {y:FY+50,h:50,fill:"rgba(70,60,30,0.3)",stroke:"#6b5535",lbl:"Gravel support",grains:{r:8,col:"#7a6545"}},
+    {y:FY+100,h:80,fill:"rgba(100,90,50,0.3)",stroke:"#8b7545",lbl:"Coarse sand",grains:{r:5,col:"#9b8555"}},
+    {y:FY+180,h:120,fill:"rgba(130,120,80,0.3)",stroke:"#a09060",lbl:"Fine sand",grains:{r:3,col:"#b0a070"}},
+  ];
+  layers.forEach(l=>{
+    rr(FX+8,l.y,FW-16,l.h,4,l.fill,l.stroke,1);
+    // granules
+    for(let i=0;i<12;i++){
+      const gx=FX+14+i*13+Math.sin(i)*3;
+      const gy=l.y+l.h/2+Math.sin(i*.7)*l.h*.25;
+      cx.save();cx.globalAlpha=.45;cx.fillStyle=l.grains.col;
+      cx.beginPath();cx.arc(gx,gy,l.grains.r,0,Math.PI*2);cx.fill();cx.restore();
+    }
+    t(l.lbl,FX+FW/2,l.y+l.h/2,8,"#9a9070");
+  });
+
+  // water droplets below filter
+  for(let i=0;i<6;i++){
+    const dx=FX+20+i*26;
+    const dy=FY+300+(t2*.4+i*10)%30;
+    cx.save();cx.globalAlpha=.7;cx.fillStyle="#6b4baf";
+    cx.beginPath();cx.arc(dx,dy,2.5,0,Math.PI*2);cx.fill();cx.restore();
+  }
+  t("Filtered output",FX+FW/2,FY+340,8,"#8b6bd0");
+  arrow(FX+FW/2,FY+FH-5,FX+FW/2,FY+FH+20,"#9b6bff",2);
+
+  arrow(FX+FW,300,FX+FW+40,300,"#9b6bff",2.5);
+
+  // nutrient removal tank
+  const NX=290,NY=100,NW=200,NH=360;
+  rr(NX,NY,NW,NH,16,"#0e0e1c","#7b4bdf44",1.5);
+  t("Nutrient Removal",NX+NW/2,NY+18,11,"#7b4bdf","center","500");
+
+  // nitrification zone
+  rr(NX+10,NY+45,NW-20,120,8,"rgba(30,80,30,0.2)","#3b6d1144",1);
+  t("Nitrification (aerobic)",NX+NW/2,NY+62,9,"#639922");
+  t("NH₃ → NO₂ → NO₃",NX+NW/2,NY+78,8,"#4a8018");
+  bubbles(NX+NW/2,NY+165,NW-24,95,"#3b6d11",8);
+
+  // N₂ escape bubbles
+  for(let i=0;i<5;i++){
+    const bx=NX+25+i*33;
+    const by=NY+43-(t2*.35+i*10)%30;
+    cx.save();cx.globalAlpha=.6;cx.strokeStyle="#7b4bdf";cx.lineWidth=1;
+    cx.beginPath();cx.arc(bx,by,3,0,Math.PI*2);cx.stroke();cx.restore();
+    t("N₂",bx,by-8,7,"#7b4bdf","center");
+  }
+
+  // denitrification zone
+  rr(NX+10,NY+175,NW-20,100,8,"rgba(40,20,80,0.2)","#7b4bdf44",1);
+  t("Denitrification (anoxic)",NX+NW/2,NY+200,9,"#7b4bdf");
+  t("NO₃ → N₂ gas",NX+NW/2,NY+218,8,"#5b3baf");
+
+  // P removal
+  rr(NX+10,NY+285,NW-20,55,8,"rgba(80,50,10,0.2)","#b0781744",1);
+  t("Phosphorus removal",NX+NW/2,NY+305,9,"#ba7517");
+  t("Chemical precipitation",NX+NW/2,NY+322,8,"#806010");
+
+  arrow(NX+NW,300,NX+NW+40,300,"#8b5bef",2.5);
+
+  // UV disinfection
+  const UX=530,UY=100,UW=180,UH=360;
+  rr(UX,UY,UW,UH,16,"#0c0c1c","#9b6bff44",1.5);
+  t("UV Disinfection",UX+UW/2,UY+18,11,"#9b6bff","center","500");
+  t("254nm wavelength",UX+UW/2,UY+33,8,"#6b4baf");
+
+  // water channel
+  rr(UX+8,UY+52,UW-16,200,8,"rgba(50,20,100,0.2)","#5b3baf44",1);
+  wave(UX+8,UY+60,UW-16,2,5,"#7b4bdf",.3,t2*.03);
+
+  // UV lamp tubes with glow
+  for(let l=0;l<5;l++){
+    const lx=UX+18+l*28;
+    const gA=.2+Math.sin(t2*.06+l*.5)*.12;
+    glow(lx,UY+UH*.4,40,"#9b6bff",gA);
+    cx.save();cx.strokeStyle="#afa9ec";cx.lineWidth=3;cx.lineCap="round";cx.globalAlpha=.7;
+    cx.beginPath();cx.moveTo(lx,UY+58);cx.lineTo(lx,UY+240);cx.stroke();cx.restore();
+    // UV rays
+    for(let r=0;r<4;r++){
+      const ry=UY+80+r*36;
+      cx.save();cx.globalAlpha=.2+Math.sin(t2*.1+l+r)*.1;cx.strokeStyle="#afa9ec";cx.lineWidth=1;
+      cx.beginPath();cx.moveTo(lx,ry);cx.lineTo(lx-16,ry+5);cx.stroke();
+      cx.beginPath();cx.moveTo(lx,ry);cx.lineTo(lx+16,ry+5);cx.stroke();cx.restore();
+    }
+  }
+  t("UV lamps destroying pathogens",UX+UW/2,UY+260,8,"#7b4bdf");
+
+  // pathogens being destroyed
+  for(let i=0;i<8;i++){
+    const px2=UX+18+i*19;
+    const alive=Math.sin(t2*.1+i)>0;
+    cx.save();cx.globalAlpha=alive?.35:.8;cx.fillStyle=alive?"#7b4bdf":"#e24b4a";
+    cx.beginPath();cx.arc(px2,UY+280,3,0,Math.PI*2);cx.fill();cx.restore();
+    if(!alive){t("✕",px2,UY+294,7,"#e24b4a","center");}
+  }
+
+  arrow(UX+UW,300,UX+UW+40,300,"#9b6bff",2.5);
+
+  // chlorination
+  const CLX=710,CLY=100,CLW=160,CLH=360;
+  rr(CLX,CLY,CLW,CLH,16,"#0c0e1c","#6b3bcf44",1.5);
+  t("Chlorination",CLX+CLW/2,CLY+18,11,"#6b3bcf","center","500");
+  t("Final disinfection",CLX+CLW/2,CLY+33,8,"#4b2baf");
+
+  // contact tank
+  rr(CLX+8,CLY+50,CLW-16,200,8,"rgba(30,10,80,0.2)","#6b3bcf44",1);
+  wave(CLX+8,CLY+58,CLW-16,2,4,"#7b4bdf",.25,t2*.025);
+
+  // Cl₂ dosing
+  rr(CLX+CLW/2-18,CLY+45,36,22,5,"rgba(180,120,20,0.2)","#ba751744",1);
+  t("Cl₂",CLX+CLW/2,CLY+57,9,"#ba7517","center");
+  cx.save();cx.strokeStyle="#ba7517";cx.lineWidth=1.5;cx.setLineDash([3,2]);
+  cx.beginPath();cx.moveTo(CLX+CLW/2,CLY+67);cx.lineTo(CLX+CLW/2,CLY+82);cx.stroke();
+  cx.setLineDash([]);cx.restore();
+
+  for(let i=0;i<3;i++){
+    cx.save();cx.strokeStyle="rgba(107,59,207,0.2)";cx.lineWidth=1;cx.setLineDash([4,4]);
+    cx.beginPath();cx.moveTo(CLX+12,CLY+100+i*40);cx.lineTo(CLX+CLW-12,CLY+100+i*40);cx.stroke();
+    cx.setLineDash([]);cx.restore();
+    t(`Contact zone ${i+1}`,CLX+CLW/2,CLY+116+i*40,7,"#6b4baf");
+  }
+
+  // standards met
+  rr(CLX+8,CLY+262,CLW-16,72,6,"rgba(0,212,160,0.08)","rgba(0,212,160,0.3)",1);
+  t("Standards met",CLX+CLW/2,CLY+278,8,"#00d4a0");
+  t("Cl₂ ≤1.5 mg/l ✓",CLX+CLW/2,CLY+294,7,"#00b080");
+  t("pH 6–9 ✓",CLX+CLW/2,CLY+308,7,"#00b080");
+  t("BOD ≤20 mg/l ✓",CLX+CLW/2,CLY+322,7,"#00d4a0");
+
+  arrow(CLX+CLW,300,CLX+CLW+45,300,"#00d4a0",2.5);
+  t("Effluent",CLX+CLW+55,290,8,"#00d4a0","left");
+
+  flowParticles.forEach(p=>{p.step();p.draw();});
+}
+
+function drawEffluent(){
+  bg();drawMiniFlow();
+  const t2=tick;
+
+  // plant outline
+  rr(30,100,300,200,16,"rgba(0,40,30,0.4)","#00d4a044",1.5);
+  t("Treatment Plant",180,122,11,"#00d4a0","center","500");
+  t("All 5 stages complete ✓",180,138,9,"#00a870");
+
+  // stage icons inside
+  const stages2=["Screen","Primary","Bio","Tertiary","Disinfect"];
+  stages2.forEach((s,i)=>{
+    const sx=55+i*54;
+    rr(sx,155,46,36,6,"rgba(0,212,160,0.1)","#00d4a033",1);
+    t(s,sx+23,173,7,"#00a870");
+    if(i<4) arrow(sx+46,173,sx+52,173,"#00d4a0",1);
+  });
+
+  // Effluent pipe
+  rr(230,215,100,25,8,"rgba(0,60,40,0.4)","#00d4a055",1.5);
+  arrow(280,200,280,213,"#00d4a0",2);
+  arrow(330,228,420,260,"#00d4a0",2.5);
+  rr(270,192,180,20,8,"rgba(0,212,160,0.1)","#00d4a044",1);
+  t("Treated effluent — meets all standards",360,202,8,"#00c880");
+
+  // Quality verification
+  rr(370,90,320,100,10,"rgba(0,40,30,0.5)","#00d4a055",1);
+  t("Effluent quality verification",530,110,10,"#00d4a0","center","500");
+  const qfinal=[["BOD","≤20 mg/l","#00d4a0"],["TSS","≤30 mg/l","#00b080"],["pH","6–9","#00c880"],["NO₃","≤30 mg/l","#00a870"],["PO₄","≤10 mg/l","#00d4a0"],["Cl₂","≤1.5 mg/l","#00b080"]];
+  qfinal.forEach(([p,v,c],i)=>{
+    const qx=385+i*52;
+    rr(qx-20,120,48,54,6,"rgba(0,212,160,0.08)",c+"44",1);
+    cx.save();cx.fillStyle=c;cx.beginPath();cx.arc(qx+4,134,5,0,Math.PI*2);cx.fill();cx.restore();
+    t(p,qx+4,148,8,c,"center");
+    t(v,qx+4,162,7,c,"center");
+    t("✓",qx+4,177,8,"#00d4a0","center");
+  });
+
+  // Receiving water body
+  const WY=310,WH=200;
+  const wgr=cx.createLinearGradient(0,WY,0,WY+WH);
+  wgr.addColorStop(0,"rgba(0,100,80,0.2)");wgr.addColorStop(1,"rgba(0,60,50,0.4)");
+  cx.fillStyle=wgr;cx.beginPath();cx.moveTo(0,WY);cx.lineTo(W,WY);cx.lineTo(W,WY+WH);cx.lineTo(0,WY+WH);cx.closePath();cx.fill();
+
+  for(let r=0;r<5;r++){
+    wave(0,WY+10+r*28,W,6,3.5,"#00d4a0",.2-r*.02,t2*.02+r);
+    wave(0,WY+18+r*28,W,4,4.5,"#008060",.1,t2*.015+r*1.3);
+  }
+  t("Receiving water body — river / lake / sea",W/2,WY+20,10,"rgba(0,212,160,0.5)");
+
+  // discharge arrow
+  cx.save();cx.strokeStyle="#00d4a0";cx.lineWidth=2.5;cx.setLineDash([7,5]);
+  cx.lineDashOffset=-t2*.5;
+  cx.beginPath();cx.moveTo(420,278);cx.lineTo(420,WY-5);cx.stroke();
+  cx.setLineDash([]);cx.restore();
+  arrow(420,WY-4,420,WY+8,"#00d4a0",2.5);
+  glow(420,WY+20,40,"#00d4a0",.2+Math.sin(t2*.05)*.08);
+
+  // fish
+  for(let f=0;f<5;f++){
+    const fx2=(t2*.25+f*180)%(W+100)-50;
+    const fy2=WY+40+Math.sin(t2*.04+f)*25+f*22;
+    cx.save();cx.globalAlpha=.55;cx.fillStyle="#5be050";
+    cx.beginPath();cx.ellipse(fx2,fy2,16,7,0,0,Math.PI*2);cx.fill();
+    cx.fillStyle="#3bc030";cx.beginPath();
+    cx.moveTo(fx2-16,fy2);cx.lineTo(fx2-26,fy2-8);cx.lineTo(fx2-26,fy2+8);cx.closePath();cx.fill();
+    cx.restore();
+  }
+  t("Aquatic life recovers — self-purification continues",W/2,WY+WH-15,9,"rgba(0,212,160,0.4)");
+
+  // irrigation panel
+  rr(700,90,330,200,14,"rgba(0,20,10,0.6)","#00a87044",1);
+  t("Irrigation reuse alternative",865,112,10,"#00d4a0","center","500");
+  t("+33% crop yield boost",865,128,8,"#00a870");
+  // sprinkler
+  const SX=865,SY=175;
+  cx.save();cx.translate(SX,SY);cx.rotate(-t2*.018);
+  cx.strokeStyle="#00a870";cx.lineWidth=3;cx.lineCap="round";
+  cx.beginPath();cx.moveTo(-55,0);cx.lineTo(55,0);cx.stroke();
+  for(let nd=-1;nd<=1;nd+=2){
+    for(let d=0;d<6;d++){
+      const dpx=nd*(8+d*9);
+      const dpy=6+(t2*.5+d*8)%38;
+      cx.globalAlpha=.5;cx.fillStyle="#00c880";
+      cx.beginPath();cx.arc(dpx,dpy,2.5,0,Math.PI*2);cx.fill();
+    }
+  }cx.restore();
+  // field rows
+  for(let row=0;row<3;row++){
+    const ry=208+row*15;
+    cx.save();cx.strokeStyle="#3b6d11";cx.lineWidth=1;cx.globalAlpha=.35;
+    cx.beginPath();cx.moveTo(710,ry);cx.lineTo(1025,ry);cx.stroke();cx.restore();
+    for(let pl=0;pl<9;pl++){
+      const plx=720+pl*34;
+      cx.save();cx.strokeStyle="#5be050";cx.lineWidth=1.5;cx.globalAlpha=.5;
+      cx.beginPath();cx.moveTo(plx,ry);cx.lineTo(plx-5,ry-10);cx.moveTo(plx,ry);cx.lineTo(plx+5,ry-10);cx.stroke();cx.restore();
+    }
+  }
+  t("Agricultural fields — irrigation",865,268,8,"#3b9011");
+
+  flowParticles.forEach(p=>{p.step();p.draw();});
+}
+
+// ── UI ────────────────────────────────────────────────────────────────────────
+function qColor(v,inv){
+  if(inv) return v>70?"#ff6060":v>35?"#ffb830":"#00d4a0";
+  return v>70?"#00d4a0":v>40?"#00b080":"#ff6060";
+}
+
+function renderUI(){
+  const s=STAGES[cur];
+  // tabs
+  document.getElementById("tabs").innerHTML=STAGES.map((st,i)=>
+    `<button class="tab ${i===cur?"active":""}" onclick="goTo(${i})">${st.name}</button>`
+  ).join("");
+  // badge
+  document.getElementById("sbd").style.background=s.col;
+  document.getElementById("sbn").textContent=`${s.name} — ${s.type}`;
+  document.getElementById("sbd2").textContent=s.desc;
+  // quality meters
+  const wq=s.wq;
+  document.getElementById("qmeters").innerHTML=[
+    {l:"BOD₅ load",v:wq.BOD,inv:true},{l:"Suspended solids",v:wq.TSS,inv:true},
+    {l:"Pathogens",v:wq.pathogens,inv:true},{l:"Nitrogen",v:wq.N,inv:true},
+    {l:"Phosphorus",v:wq.P,inv:true},{l:"Clarity",v:wq.clarity,inv:false},
+  ].map(m=>`<div class="qmeter"><div class="qm-top"><span class="qm-label">${m.l}</span><span class="qm-val">${m.v}%</span></div><div class="qm-track"><div class="qm-fill" style="width:${m.v}%;background:${qColor(m.v,m.inv)}"></div></div></div>`).join("");
+  // steps
+  document.getElementById("steps").innerHTML=s.steps.map((st,i)=>
+    `<div class="step-row"><span class="step-n" style="background:${st.c}20;color:${st.c}">${i+1}</span><span class="step-t">${st.t}</span></div>`
+  ).join("");
+  // stats
+  document.getElementById("stats").innerHTML=s.stats.map(st=>
+    `<div class="stat"><div class="stat-v">${st.v}</div><div class="stat-l">${st.l}</div></div>`
+  ).join("");
+  // flow dots
+  document.getElementById("flowdots").innerHTML=STAGES.map((_,i)=>
+    `<div class="fd ${i<cur?"done":i===cur?"active":""}"></div>`
+  ).join("");
+  document.getElementById("prgtxt").textContent=`Stage ${cur+1} / ${STAGES.length}`;
+  // clarity
+  const clPct=STAGES[cur].wq.clarity;
+  document.getElementById("clfill").style.cssText=`position:absolute;top:0;left:0;height:100%;width:${clPct}%;background:${clPct>70?"#00d4a0":clPct>35?"#ffb830":"#ff6060"}`;
+}
+
+function goTo(i){cur=i;tick=0;renderUI();}
+function setSpd(s,btn){
+  spd=s;
+  document.querySelectorAll(".spd-btn").forEach(b=>b.classList.remove("on"));
+  btn.classList.add("on");
+}
+function togglePlay(btn){
+  playing=!playing;
+  btn.textContent=playing?"⏸ Pause":"▶ Play";
+  btn.setAttribute("aria-pressed",String(!playing));
+}
+
+// keyboard nav
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight"&&cur<STAGES.length-1)goTo(cur+1);
+  if(e.key==="ArrowLeft"&&cur>0)goTo(cur-1);
+});
+
+// ── RENDER LOOP ──
+function loop(){
+  if(playing){
+    tick++;
+    clr();
+    STAGES[cur].draw();
+  }
+  requestAnimationFrame(loop);
+}
+
+renderUI();
+loop();
+</script>
+</body>
 </html>
