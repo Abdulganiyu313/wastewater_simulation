@@ -11,44 +11,48 @@
 
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#0a0f1a;--bg2:#0f1824;--bg3:#141e2e;--surface:#1a2540;--surface2:#1f2d4a;
-  --border:#ffffff10;--border2:#ffffff18;--border3:#ffffff25;
-  --text:#e8f0ff;--text2:#8a9bc4;--text3:#4a5a80;
-  --teal:#00d4a0;--teal2:#00a87c;--teal3:#007a5a;--teal-glow:rgba(0,212,160,0.15);
-  --blue:#4a9eff;--blue2:#2a7adf;
-  --amber:#ffb830;--amber2:#e89010;
-  --coral:#ff6b50;--coral2:#e04030;
-  --purple:#9b6bff;--green:#5be050;
+  --bg:#161d2e;--bg2:#1b2438;--bg3:#212b42;--surface:#28324c;--surface2:#2f3a58;
+  --border:#ffffff1c;--border2:#ffffff2c;--border3:#ffffff3c;
+  --text:#f6f9ff;--text2:#b7c3e4;--text3:#8b98bf;
+  --teal:#00e0ac;--teal2:#00b088;--teal3:#008a66;--teal-glow:rgba(0,224,172,0.18);
+  --blue:#5aa8ff;--blue2:#3a86ea;
+  --amber:#ffc34d;--amber2:#e89010;
+  --coral:#ff7a60;--coral2:#e04030;
+  --purple:#ac85ff;--green:#5be050;
   --font:'DM Sans',system-ui,sans-serif;--mono:'DM Mono',monospace;
 }
 html,body{height:100%}
-body{font-family:var(--font);color:var(--text);background:var(--bg);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 16px}
+body{font-family:var(--font);color:var(--text);background:var(--bg);min-height:100vh;padding:24px 16px 40px}
 
-.page{width:100%;max-width:1120px}
+.page{width:100%;max-width:1120px;margin:0 auto}
 .sim{background:var(--bg);border-radius:16px;overflow:hidden;border:1px solid var(--border2);position:relative;box-shadow:0 20px 60px rgba(0,0,0,0.35)}
 
+/* ── TOPBAR (sticky header + tabs, always reachable) ── */
+.topbar{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--border)}
+
 /* ── HEADER ── */
-.hdr{padding:16px 20px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--border)}
-.hdr-left h2{font-size:15px;font-weight:500;letter-spacing:-.01em;color:var(--text)}
+.hdr{padding:14px 16px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.hdr-left h2{font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--text)}
 .hdr-left p{font-size:11px;color:var(--text2);margin-top:2px}
-.hdr-right{display:flex;gap:6px;align-items:center;padding-bottom:16px}
-.spd-btn{padding:4px 10px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--text2);font-size:11px;font-family:var(--font);cursor:pointer;transition:all .2s}
+.hdr-right{display:flex;gap:6px;align-items:center;padding-bottom:14px;flex-wrap:wrap}
+.spd-btn{padding:6px 12px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--text2);font-size:11px;font-family:var(--font);cursor:pointer;transition:all .2s;min-height:30px}
 .spd-btn.on{background:var(--teal-glow);border-color:var(--teal);color:var(--teal)}
 .pill-label{font-size:10px;color:var(--text3);margin-right:4px}
-.play-btn{padding:4px 12px;border-radius:20px;border:1px solid var(--border3);background:var(--surface);color:var(--text);font-size:11px;font-family:var(--font);cursor:pointer;transition:all .2s;margin-right:8px}
+.play-btn{padding:6px 14px;border-radius:20px;border:1px solid var(--border3);background:var(--surface);color:var(--text);font-size:11px;font-family:var(--font);cursor:pointer;transition:all .2s;margin-right:8px;min-height:30px}
 .play-btn:hover{border-color:var(--teal)}
 
 /* ── STAGE NAV TABS ── */
-.tabs{display:flex;overflow-x:auto;gap:0;border-bottom:1px solid var(--border);scrollbar-width:none}
+.tabs{display:flex;overflow-x:auto;gap:0;scrollbar-width:none;background:var(--bg2)}
 .tabs::-webkit-scrollbar{display:none}
-.tab{padding:10px 16px;font-size:11px;font-family:var(--font);font-weight:400;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;background:none;border-top:none;border-left:none;border-right:none}
-.tab.active{color:var(--text);border-bottom-color:var(--teal)}
-.tab:hover:not(.active){color:var(--text);border-bottom-color:var(--border2)}
+.tab{padding:12px 16px;font-size:11.5px;font-family:var(--font);font-weight:500;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;background:none;border-top:none;border-left:none;border-right:none;min-height:44px}
+.tab.active{color:var(--text);border-bottom-color:var(--teal);background:var(--teal-glow)}
+.tab:hover:not(.active){color:var(--text);border-bottom-color:var(--border3)}
 
 /* ── MAIN AREA ── */
 .main{display:grid;grid-template-columns:1fr 224px;gap:0}
 .canvas-col{position:relative;padding:0}
 canvas#mc{display:block;width:100%;height:auto}
+.scroll-hint{display:none}
 
 /* ── RIGHT PANEL ── */
 .rpanel{border-left:1px solid var(--border);display:flex;flex-direction:column;gap:0;overflow:hidden}
@@ -107,35 +111,54 @@ canvas#mc{display:block;width:100%;height:auto}
   body{padding:0}
   .page{max-width:100%}
   .sim{border-radius:0}
+
+  /* Canvas keeps its native resolution so labels stay legible;
+     scroll horizontally instead of shrinking text unreadably small */
+  .canvas-col{overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--bg2)}
+  canvas#mc{width:1072px;max-width:none}
+  .scroll-hint{display:block;font-size:10px;color:var(--text3);text-align:center;padding:6px 0;background:var(--bg2);border-top:1px solid var(--border)}
+
+  .hdr{padding:12px 14px 0}
+  .hdr-left h2{font-size:14px}
+  .tab{padding:12px 14px;font-size:11px}
+  .rcard{padding:16px}
+  .play-btn,.spd-btn{min-height:36px}
+}
+
+@media (max-width:420px){
+  .hdr-left p{display:none}
 }
 </style>
 </head>
 <body>
 <div class="page">
 <div class="sim">
-  <!-- Header -->
-  <div class="hdr">
-    <div class="hdr-left">
-      <h2>Wastewater Treatment — Process Flow Simulation</h2>
-      <p>Animated cross-section view · Click any stage tab to explore · ← → keys to navigate</p>
+  <!-- Sticky header + stage nav -->
+  <div class="topbar">
+    <div class="hdr">
+      <div class="hdr-left">
+        <h2>Wastewater Treatment — Process Flow Simulation</h2>
+        <p>Animated cross-section view · Click any stage tab to explore · ← → keys to navigate</p>
+      </div>
+      <div class="hdr-right">
+        <button class="play-btn" id="playBtn" onclick="togglePlay(this)" aria-pressed="false">⏸ Pause</button>
+        <span class="pill-label">Flow speed</span>
+        <button class="spd-btn" onclick="setSpd(.4,this)">Slow</button>
+        <button class="spd-btn on" onclick="setSpd(1,this)">Normal</button>
+        <button class="spd-btn" onclick="setSpd(2,this)">Fast</button>
+      </div>
     </div>
-    <div class="hdr-right">
-      <button class="play-btn" id="playBtn" onclick="togglePlay(this)" aria-pressed="false">⏸ Pause</button>
-      <span class="pill-label">Flow speed</span>
-      <button class="spd-btn" onclick="setSpd(.4,this)">Slow</button>
-      <button class="spd-btn on" onclick="setSpd(1,this)">Normal</button>
-      <button class="spd-btn" onclick="setSpd(2,this)">Fast</button>
-    </div>
-  </div>
 
-  <!-- Stage tabs -->
-  <div class="tabs" id="tabs"></div>
+    <!-- Stage tabs -->
+    <div class="tabs" id="tabs"></div>
+  </div>
 
   <!-- Main -->
   <div class="main">
     <div class="canvas-col">
       <canvas id="mc" width="1072" height="600"></canvas>
     </div>
+    <div class="scroll-hint">← Swipe to explore the full diagram →</div>
     <div class="rpanel">
       <div class="rcard">
         <div class="rtitle">Current Stage</div>
@@ -288,10 +311,10 @@ const STAGES=[
 function clr(){cx.clearRect(0,0,W,H);}
 function bg(){
   const g=cx.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,"#0a0f1a");g.addColorStop(1,"#0d1422");
+  g.addColorStop(0,"#161d2e");g.addColorStop(1,"#1a2336");
   cx.fillStyle=g;cx.fillRect(0,0,W,H);
   // subtle grid
-  cx.save();cx.strokeStyle="rgba(255,255,255,0.025)";cx.lineWidth=1;
+  cx.save();cx.strokeStyle="rgba(255,255,255,0.045)";cx.lineWidth=1;
   for(let x=0;x<=W;x+=60){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke();}
   for(let y=0;y<=H;y+=60){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke();}
   cx.restore();
